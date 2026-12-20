@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+build/
+# Videos are published to Cloudflare R2, not to the repository.
+Catalog/*/
+Catalog/catalog.json
+.DS_Store

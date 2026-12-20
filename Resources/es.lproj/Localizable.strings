@@ -1,0 +1,74 @@
+/* Library */
+"My Videos" = "Mis vídeos";
+"Collections" = "Colecciones";
+"New Collection" = "Nueva colección";
+"Rename…" = "Renombrar…";
+"Delete Collection…" = "Eliminar colección…";
+"Rename Video" = "Renombrar vídeo";
+"Rename Collection" = "Renombrar colección";
+"Name" = "Nombre";
+"Cancel" = "Cancelar";
+"Save" = "Guardar";
+"Delete" = "Eliminar";
+"Delete…" = "Eliminar…";
+"Delete the collection \"%@\" and its videos?" = "¿Eliminar la colección «%@» y sus vídeos?";
+"Delete \"%@\"?" = "¿Eliminar «%@»?";
+"This removes the copy stored by VWallpaper. Your original file is not affected." = "Se borra la copia guardada en VWallpaper. El archivo original no se toca.";
+"Add Videos" = "Añadir vídeos";
+"Add Videos…" = "Añadir vídeos…";
+"Add videos to a collection" = "Añadir vídeos a una colección";
+"These files could not be imported: %@" = "No se han podido importar estos archivos: %@";
+"Something went wrong" = "Algo ha fallado";
+"OK" = "OK";
+"Set as Wallpaper" = "Usar como fondo de pantalla";
+"Move to" = "Mover a";
+"Drop videos here or click Add Videos." = "Arrastra vídeos aquí o pulsa Añadir vídeos.";
+"MOV, MP4 or M4V. They are copied into VWallpaper without sound." = "MOV, MP4 o M4V. Se copian en VWallpaper sin sonido.";
+"Rotate collection" = "Rotar colección";
+"Every video, one after another" = "Todos los vídeos, uno tras otro";
+
+/* Display settings */
+"Display" = "Pantalla";
+"Show on all Spaces" = "Mostrar en todos los espacios";
+"Fit" = "Ajuste";
+"Fill Screen" = "Llenar pantalla";
+"Fit to Screen" = "Ajustar a la pantalla";
+"Stretch to Fill Screen" = "Estirar para llenar la pantalla";
+"Center" = "Centrar";
+"Fill color" = "Color de relleno";
+"Change every" = "Cambiar cada";
+"%lld min" = "%lld min";
+"Shuffle" = "Orden aleatorio";
+"Choose a video or a collection below." = "Elige un vídeo o una colección.";
+"Missing video" = "Vídeo no encontrado";
+"Rotating %@" = "Rotando %@";
+"No video wallpaper" = "Sin fondo de vídeo";
+"Updating lock screen…" = "Actualizando la pantalla de bloqueo…";
+"Lock screen shows the same video" = "La pantalla de bloqueo muestra el mismo vídeo";
+"This macOS version does not allow video on the lock screen" = "Esta versión de macOS no permite vídeo en la pantalla de bloqueo";
+"Lock screen not updated: %@" = "Pantalla de bloqueo sin actualizar: %@";
+
+/* Menus */
+"About %@" = "Acerca de %@";
+"Hide %@" = "Ocultar %@";
+"Hide Others" = "Ocultar otros";
+"Show All" = "Mostrar todo";
+"Quit %@" = "Salir de %@";
+"File" = "Archivo";
+"Close" = "Cerrar";
+"Edit" = "Edición";
+"Undo" = "Deshacer";
+"Redo" = "Rehacer";
+"Cut" = "Cortar";
+"Copy" = "Copiar";
+"Paste" = "Pegar";
+"Select All" = "Seleccionar todo";
+"Window" = "Ventana";
+"Minimize" = "Minimizar";
+"Zoom" = "Zoom";
+
+/* Catalog */
+"Download All (%lld MB)" = "Descargar todo (%lld MB)";
+"Videos by %@" = "Vídeos de %@";
+"Downloads when you choose it" = "Se descarga al elegirlo";
+"%@ could not be downloaded. Check your internet connection." = "No se ha podido descargar %@. Comprueba la conexión a internet.";

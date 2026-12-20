@@ -1,0 +1,10 @@
+[
+  { "id": "espacio", "name": { "es": "Espacio", "en": "Space" }, "folder": "default", "prefix": "espacio-", "autoDownload": true },
+  { "id": "paisaje", "name": { "es": "Paisaje", "en": "Landscape" }, "folder": "default", "prefix": "paisaje-", "autoDownload": true },
+  { "id": "neon", "name": { "es": "Neón", "en": "Neon" }, "folder": "default", "prefix": "neon-", "autoDownload": true },
+  { "id": "macro", "name": { "es": "Macro", "en": "Macro" }, "folder": "default", "prefix": "macro-", "autoDownload": true },
+  {
+    "id": "cine", "name": { "es": "Cine", "en": "Cinema" }, "folder": "cine", "prefix": "cine-", "autoDownload": false,
+    "author": { "name": "@doganuraldesign", "url": "https://www.instagram.com/doganuraldesign/" }
+  }
+]
