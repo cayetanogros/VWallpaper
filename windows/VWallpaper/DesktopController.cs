@@ -67,6 +67,10 @@ public sealed class DesktopController
     {
         var desktop = Native.CurrentDesktop();
         var switched = desktop != model.Desktop;
+        // The only desktop got an id: its rotation goes on where it was. The model does the same with its wallpaper.
+        if (desktop != Native.OnlyDesktop)
+            foreach (var key in rotations.Keys.Where(k => k.EndsWith("|" + Native.OnlyDesktop)).ToArray())
+                if (rotations.Remove(key, out var rotation)) rotations[key[..^Native.OnlyDesktop.Length] + (Native.FirstDesktop() ?? desktop)] = rotation;
         model.Observe(Native.Displays(), desktop, Reason());
 
         covered = screens.Count == 0 ? [] : Native.Covered(model.Displays);
