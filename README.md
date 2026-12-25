@@ -46,7 +46,6 @@ The app doesn't bundle any videos. It downloads them from a public catalog, set 
 | Paisaje / Landscape | 6 | automatic (1 to 4) | VWallpaper |
 | Neón / Neon | 5 | automatic (1 to 3) | VWallpaper |
 | Macro | 3 | automatic (1 and 2) | VWallpaper |
-| Cine / Cinema | 15 | optional | 1 to 11: [@doganuraldesign](https://www.instagram.com/doganuraldesign/), published with permission. 12 to 15: VWallpaper |
 
 The other videos are larger or optional: they play from the network as soon as you choose them, while a copy downloads for the next loops, offline use and the lock screen.
 
