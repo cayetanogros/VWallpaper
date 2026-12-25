@@ -41,6 +41,8 @@ public static class Thumbnails
                 image.BeginInit();
                 image.CacheOption = BitmapCacheOption.OnLoad;
                 image.DecodePixelWidth = 560;
+                // WPF gets stuck converting the HDTV profile that many of the thumbnails carry.
+                image.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
                 image.UriSource = new Uri(file);
                 image.EndInit();
                 image.Freeze();

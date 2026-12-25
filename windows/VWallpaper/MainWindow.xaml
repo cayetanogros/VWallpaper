@@ -13,6 +13,7 @@
     </Style>
     <!-- The whole tile is the button; the heart is another one on top. -->
     <Style x:Key="Tile" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FocusVisualStyle" Value="{x:Null}" />
       <Setter Property="Template">
