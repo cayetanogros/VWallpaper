@@ -3,15 +3,23 @@ import ServiceManagement
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let model = AppModel()
     private var desktop: DesktopController?
     private var window: NSWindow?
+    private var settingsWindow: NSWindow?
+    private var statusItem: NSStatusItem?
+    private var defaultsObserver: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Preferences.registerDefaults()
         NSApp.mainMenu = MainMenu.make()
         desktop = DesktopController(model: model)
         registerLoginItemOnce()
+        updateStatusItem()
+        defaultsObserver = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.updateStatusItem() } }
         if !launchedAsLoginItem { showWindow() }
     }
 
@@ -42,6 +50,73 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
 
+    @objc func showSettings(_ sender: Any?) {
+        if settingsWindow == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView().environment(model)))
+            window.title = String(localized: "Settings")
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            settingsWindow = window
+        }
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    @objc func find(_ sender: Any?) {
+        showWindow()
+        NotificationCenter.default.post(name: .searchRequested, object: nil)
+    }
+
+    @objc func openWebsite(_ sender: Any?) {
+        NSWorkspace.shared.open(URL(string: "https://github.com/cayetanogros/VWallpaper")!)
+    }
+
+    // MARK: Wallpaper commands, shared by the main menu, the menu bar icon and the Dock
+
+    @objc func nextWallpaper(_ sender: Any?) { model.onNext?(nil) }
+
+    @objc func togglePause(_ sender: Any?) { model.pausedByUser.toggle() }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(nextWallpaper):
+            return model.screens.contains { model.wallpaper(for: $0.id)?.source.rotates == true }
+        case #selector(togglePause):
+            item.title = model.pausedByUser ? String(localized: "Resume Wallpaper") : String(localized: "Pause Wallpaper")
+            return model.hasWallpaper
+        default:
+            return true
+        }
+    }
+
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        MainMenu.addWallpaperItems(to: menu, shortcuts: false)
+        menu.items.forEach { $0.target = self }
+        return menu
+    }
+
+    private func updateStatusItem() {
+        guard Preferences.isOn(Preferences.menuBarIcon) else {
+            statusItem = nil // removes it
+            return
+        }
+        guard statusItem == nil else { return }
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        item.button?.image = NSImage(systemSymbolName: "play.rectangle.on.rectangle", accessibilityDescription: "VWallpaper")
+        let menu = NSMenu()
+        MainMenu.addWallpaperItems(to: menu, shortcuts: false)
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Open VWallpaper"), action: #selector(showWindow), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: "")
+        menu.items.forEach { $0.target = self }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Quit \("VWallpaper")"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        item.menu = menu
+        statusItem = item
+    }
+
     @objc func newDocument(_ sender: Any?) {
         showWindow()
         NotificationCenter.default.post(name: .addVideosRequested, object: nil)
@@ -67,17 +142,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension Notification.Name {
+    static let searchRequested = Notification.Name("VWallpaperSearchRequested")
     static let addVideosRequested = Notification.Name("VWallpaperAddVideosRequested")
 }
 
 enum MainMenu {
-    static func make() -> NSMenu {
+    @MainActor static func addWallpaperItems(to menu: NSMenu, shortcuts: Bool) {
+        let next = menu.addItem(withTitle: String(localized: "Next Wallpaper"), action: #selector(AppDelegate.nextWallpaper(_:)),
+                                keyEquivalent: shortcuts ? "n" : "")
+        let pause = menu.addItem(withTitle: String(localized: "Pause Wallpaper"), action: #selector(AppDelegate.togglePause(_:)),
+                                 keyEquivalent: shortcuts ? "p" : "")
+        for item in [next, pause] where shortcuts { item.keyEquivalentModifierMask = [.command, .option] }
+    }
+
+    @MainActor static func make() -> NSMenu {
         let menu = NSMenu()
         let name = "VWallpaper"
 
         let app = submenu(in: menu, title: name)
         app.addItem(withTitle: String(localized: "About \(name)"),
                     action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
         app.addItem(.separator())
         app.addItem(withTitle: String(localized: "Hide \(name)"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let others = app.addItem(withTitle: String(localized: "Hide Others"),
@@ -100,10 +186,19 @@ enum MainMenu {
         edit.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.addItem(withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
 
+        edit.addItem(.separator())
+        edit.addItem(withTitle: String(localized: "Find…"), action: #selector(AppDelegate.find(_:)), keyEquivalent: "f")
+
+        addWallpaperItems(to: submenu(in: menu, title: String(localized: "Wallpaper")), shortcuts: true)
+
         let window = submenu(in: menu, title: String(localized: "Window"))
         window.addItem(withTitle: String(localized: "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         window.addItem(withTitle: String(localized: "Zoom"), action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
         NSApp.windowsMenu = window
+
+        let help = submenu(in: menu, title: String(localized: "Help"))
+        help.addItem(withTitle: String(localized: "VWallpaper on GitHub"), action: #selector(AppDelegate.openWebsite(_:)), keyEquivalent: "")
+        NSApp.helpMenu = help
         return menu
     }
 

@@ -3,14 +3,16 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: String?
+    @State private var selection: String? = "all"
+    @State private var search = ""
+    @FocusState private var isSearching: Bool
     @State private var showImporter = false
     @State private var renaming: RenameTarget?
     @State private var renameText = ""
     @State private var deleting: DeleteTarget?
 
     private var selectedCollection: VideoCollection? {
-        selection.flatMap(model.collection) ?? model.collections.first
+        selection.flatMap(model.collection) ?? model.allVideos
     }
 
     /// Imports go into the selected collection, or the first of the user's own.
@@ -26,9 +28,11 @@ struct ContentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     DisplayPanel()
-                    if let collection = selectedCollection {
+                    // A search covers the whole library, whatever is selected in the sidebar.
+                    if let collection = search.isEmpty ? selectedCollection : model.allVideos {
                         CollectionGrid(
                             collection: collection,
+                            search: search,
                             onAdd: { showImporter = true },
                             onRename: { beginRename(.video($0.id), current: $0.name) },
                             onDelete: { deleting = .video($0) })
@@ -42,11 +46,14 @@ struct ContentView: View {
                 return true
             }
         }
+        .searchable(text: $search, prompt: Text("Search videos"))
+        .searchFocused($isSearching)
+        .onChange(of: selection) { search = "" }
         .toolbar {
-            ToolbarItem {
-                if model.importing > 0 {
-                    ProgressView().controlSize(.small)
-                        .help(Text("Importing \(model.importing) videos…"))
+            if model.importing > 0 || !model.downloading.isEmpty {
+                ToolbarItem {
+                    ProgressView().controlSize(.small).padding(.horizontal, 8)
+                        .help(model.importing > 0 ? Text("Importing \(model.importing) videos…") : Text("Downloading videos…"))
                 }
             }
             ToolbarItem {
@@ -60,6 +67,7 @@ struct ContentView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .addVideosRequested)) { _ in showImporter = true }
+        .onReceive(NotificationCenter.default.publisher(for: .searchRequested)) { _ in isSearching = true }
         .alert(renameTitle, isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $renameText)
             Button("Cancel", role: .cancel) {}
@@ -68,7 +76,7 @@ struct ContentView: View {
         .confirmationDialog(deleteTitle, isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
             Button("Delete", role: .destructive) { commitDelete() }
         } message: {
-            Text("This removes the copy stored by VWallpaper. Your original file is not affected.")
+            Text("The copy stored by VWallpaper goes to the Trash. Your original file is not affected.")
         }
         .alert("Something went wrong",
                isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
@@ -80,11 +88,12 @@ struct ContentView: View {
 
     private var sidebar: some View {
         List(selection: $selection) {
+            row(model.allVideos, icon: "square.grid.2x2")
+            row(model.selectedVideos, icon: "checkmark.circle")
+            row(model.favoriteVideos, icon: "heart")
             Section("Collections") {
                 ForEach(model.collections) { collection in
-                    Label(collection.name, systemImage: collection.isBuiltIn ? "film.stack" : "folder")
-                        .badge(collection.videos.count)
-                        .tag(collection.id)
+                    row(collection, icon: collection.isBuiltIn ? "film.stack" : "folder")
                         .contextMenu {
                             if !collection.isBuiltIn {
                                 Button("Rename…") { beginRename(.collection(collection.id), current: collection.name) }
@@ -112,7 +121,12 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
         }
-        .onAppear { if selection == nil { selection = model.collections.first?.id } }
+    }
+
+    private func row(_ collection: VideoCollection, icon: String) -> some View {
+        Label(collection.name, systemImage: icon)
+            .badge(collection.videos.count)
+            .tag(collection.id)
     }
 
     private func importVideos(_ urls: [URL], into collection: VideoCollection) {
@@ -163,7 +177,7 @@ struct ContentView: View {
         switch deleting {
         case .collection(let c):
             model.deleteCollection(c.id)
-            selection = model.collections.first?.id
+            selection = model.allVideos.id
         case .video(let v):
             model.deleteVideo(v.id)
         case nil:

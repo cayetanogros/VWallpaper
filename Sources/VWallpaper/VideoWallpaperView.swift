@@ -4,7 +4,7 @@ import AppKit
 /// Plays one muted, looping video and cross-fades to the next one.
 /// No controls: it should look like a still wallpaper that happens to move.
 final class VideoWallpaperView: NSView {
-    static let fadeDuration: CFTimeInterval = 2
+    var fadeDuration: CFTimeInterval = 2
 
     private final class Clip {
         let url: URL
@@ -110,7 +110,7 @@ final class VideoWallpaperView: NSView {
         let fade = CABasicAnimation(keyPath: "opacity")
         fade.fromValue = 0
         fade.toValue = 1
-        fade.duration = Self.fadeDuration
+        fade.duration = fadeDuration
         fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
         clip.layer.opacity = 1
         clip.layer.add(fade, forKey: "fade")

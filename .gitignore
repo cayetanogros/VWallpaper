@@ -5,3 +5,6 @@ build/
 Catalog/*/
 Catalog/catalog.json
 .DS_Store
+
+# Sources of the promo videos in docs/.
+video/

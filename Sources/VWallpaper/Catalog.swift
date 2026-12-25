@@ -18,6 +18,8 @@ struct CatalogManifest: Codable {
         let thumbnail: String
         let size: Int
         let sha256: String
+        /// Overrides the collection's autoDownload, for videos too large to fetch unasked.
+        let autoDownload: Bool?
     }
 
     let version: Int
@@ -77,19 +79,26 @@ enum Catalog {
 
     private static func collections(from manifest: CatalogManifest, base: URL) -> [VideoCollection] {
         manifest.collections.map { collection in
+            let title = localized(collection.name)
             let videos = collection.videos.compactMap { entry -> Video? in
                 guard let file = URL(string: entry.file, relativeTo: base)?.absoluteURL,
                       let thumbnail = URL(string: entry.thumbnail, relativeTo: base)?.absoluteURL else { return nil }
                 // Named after the checksum, so a replaced video is downloaded again.
                 let local = Paths.catalog.appending(path: collection.id)
                     .appending(path: "\(entry.sha256.prefix(16)).\(file.pathExtension)")
-                return Video(id: "catalog:\(collection.id)/\(entry.file)", name: entry.name, url: local, isBuiltIn: true,
-                             remote: RemoteFile(url: file, thumbnail: thumbnail, size: entry.size, sha256: entry.sha256))
+                return Video(id: "catalog:\(collection.id)/\(entry.file)", name: displayName(entry.name, in: collection.id, titled: title), url: local, isBuiltIn: true,
+                             remote: RemoteFile(url: file, thumbnail: thumbnail, size: entry.size, sha256: entry.sha256,
+                                                autoDownload: entry.autoDownload ?? collection.autoDownload))
             }
-            return VideoCollection(id: "catalog:\(collection.id)", name: localized(collection.name), isBuiltIn: true,
-                                   videos: videos.sortedByName(), author: collection.author,
-                                   autoDownload: collection.autoDownload)
+            return VideoCollection(id: "catalog:\(collection.id)", name: title, isBuiltIn: true,
+                                   videos: videos.sortedByName(), author: collection.author)
         }
+    }
+
+    /// "espacio-1" reads "Espacio 1" or "Space 1".
+    private static func displayName(_ name: String, in collection: String, titled title: String) -> String {
+        guard name.hasPrefix(collection + "-"), let number = Int(name.dropFirst(collection.count + 1)) else { return name }
+        return "\(title) \(number)"
     }
 
     private static func localized(_ names: [String: String]) -> String {

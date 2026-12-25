@@ -20,6 +20,7 @@ final class LockScreenSync {
     }
 
     func update(_ videos: [String: Video], mainDisplay: String?) {
+        if !model.hasWallpaper { return restore() }
         let request = videos.mapValues(\.id)
         guard !videos.isEmpty, request != lastRequest || mainDisplay != lastMain else { return }
         lastRequest = request
@@ -44,6 +45,25 @@ final class LockScreenSync {
                 model.lockStatus = .failed(error.localizedDescription)
             }
         }
+    }
+}
+
+extension LockScreenSync {
+    /// No display has a video any more: give macOS back the wallpaper it had.
+    private func restore() {
+        guard !model.lockAssets.isEmpty else { return }
+        let assets = model.lockAssets
+        lastRequest = [:]
+        lastMain = nil
+        task?.cancel()
+        do {
+            try AerialStore.restore(assets)
+            log.notice("System wallpaper restored")
+        } catch {
+            log.error("Restoring the system wallpaper failed: \(error, privacy: .public)")
+        }
+        model.setLockAssets([:])
+        model.lockStatus = .idle
     }
 }
 
@@ -74,14 +94,17 @@ enum AerialStore {
         guard fm.fileExists(atPath: manifest.path), fm.fileExists(atPath: store.path) else { throw SyncError.unsupported }
         try backupOriginals()
 
+        removeLeftovers(keeping: Set(current.values.map(\.assetID)))
         var assets = current
         var changed = false
         for target in targets {
             if let asset = assets[target.display], asset.videoID == target.videoID,
                fm.fileExists(atPath: videoFile(asset.assetID).path) { continue }
             let assetID = UUID().uuidString
+            // Noted before the copy exists, so quitting halfway can't leak it.
+            createdAssets.append(assetID)
             try fm.createDirectory(at: videoFile(assetID).deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fm.copyItem(at: target.url, to: videoFile(assetID))
+            try await VideoImporter.importVideo(from: target.url, to: videoFile(assetID)) // drops any sound
             try await writeThumbnail(of: target.url, to: thumbnailFile(assetID))
             if let old = assets[target.display] { removeFiles(of: old.assetID) }
             assets[target.display] = LockAsset(assetID: assetID, videoID: target.videoID, name: target.name)
@@ -100,6 +123,21 @@ enum AerialStore {
         return assets
     }
 
+    /// Removes our videos and brings back the wallpaper from before the first sync,
+    /// unless another one has been chosen in System Settings since.
+    static func restore(_ assets: [String: LockAsset]) throws {
+        let ours = Set(assets.values.map(\.assetID))
+        let root = try PropertyListSerialization.propertyList(from: Data(contentsOf: store), format: nil) as? [String: Any]
+        if let current = assetID(of: root?["AllSpacesAndDisplays"]), ours.contains(current) {
+            try Data(contentsOf: Paths.backup.appending(path: store.lastPathComponent)).write(to: store, options: .atomic)
+        }
+        // The next sync backs up whatever is in place by then.
+        try? FileManager.default.removeItem(at: Paths.backup)
+        _ = try writeManifest([])
+        ours.forEach(removeFiles)
+        restartWallpaperAgent()
+    }
+
     // MARK: entries.json
 
     private static func writeManifest(_ assets: [LockAsset]) throws -> Bool {
@@ -110,7 +148,8 @@ enum AerialStore {
 
         let ours = entries.filter { ($0["categories"] as? [String])?.contains(categoryID) == true }
         let present = Set(ours.compactMap { $0["id"] as? String })
-        if present == Set(assets.map(\.assetID)), categories.contains(where: { $0["id"] as? String == categoryID }) {
+        let listed = categories.contains { $0["id"] as? String == categoryID }
+        if present == Set(assets.map(\.assetID)), listed == !assets.isEmpty {
             return false
         }
 
@@ -132,8 +171,7 @@ enum AerialStore {
             ])
         }
         categories.removeAll { $0["id"] as? String == categoryID }
-        let representative = assets.first?.assetID ?? ""
-        categories.append([
+        if let representative = assets.first?.assetID { categories.append([
             "id": categoryID,
             "localizedNameKey": "VWallpaper",
             "localizedDescriptionKey": "VWallpaper",
@@ -148,7 +186,7 @@ enum AerialStore {
                 "previewImage": "",
                 "representativeAssetID": representative,
             ]],
-        ])
+        ]) }
         root["assets"] = entries
         root["categories"] = categories
         try JSONSerialization.data(withJSONObject: root).write(to: manifest, options: .atomic)
@@ -250,6 +288,17 @@ enum AerialStore {
         guard let png = NSBitmapImageRep(cgImage: frame).representation(using: .png, properties: [:]) else { return }
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try png.write(to: file, options: .atomic)
+    }
+
+    /// Every asset copied into the system folder that may still be there.
+    private static var createdAssets: [String] {
+        get { UserDefaults.standard.stringArray(forKey: "lockScreenAssets") ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: "lockScreenAssets") }
+    }
+
+    private static func removeLeftovers(keeping current: Set<String>) {
+        createdAssets.filter { !current.contains($0) }.forEach(removeFiles)
+        createdAssets.removeAll { !current.contains($0) }
     }
 
     private static func removeFiles(of assetID: String) {

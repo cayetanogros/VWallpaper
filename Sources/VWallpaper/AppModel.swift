@@ -19,15 +19,22 @@ final class AppModel {
     /// Catalog videos already on disk.
     private(set) var available: Set<String> = []
     private(set) var downloading: Set<String> = []
+    private(set) var favorites: Set<String> = []
+    /// No catalog: never fetched, and the network failed.
+    private(set) var catalogFailed = false
+    /// Set by the user, until they resume or the app restarts.
+    var pausedByUser = false { didSet { onPauseChange?() } }
+    var pauseReason: PauseReason?
 
     /// Called after every settings or library change, to update the desktop.
     @ObservationIgnored var onChange: (() -> Void)?
+    @ObservationIgnored var onPauseChange: (() -> Void)?
+    /// Moves the rotation of a display on, or of every display.
+    @ObservationIgnored var onNext: ((String?) -> Void)?
     @ObservationIgnored private var userCollections: [UserCollectionRecord] = []
     @ObservationIgnored private(set) var lockAssets: [String: LockAsset] = [:]
     @ObservationIgnored private var catalog: [VideoCollection] = []
     @ObservationIgnored private var downloadTasks: [String: Task<Bool, Never>] = [:]
-    /// Latest choice per display, so a download that finishes late can't override a newer one.
-    @ObservationIgnored private var requested: [String: WallpaperSource] = [:]
 
     static let videoExtensions: Set<String> = ["mov", "mp4", "m4v"]
 
@@ -37,6 +44,7 @@ final class AppModel {
             userCollections = state.collections
             displays = state.displays
             lockAssets = state.lockAssets
+            favorites = state.favorites ?? []
         }
         if userCollections.isEmpty {
             userCollections = [UserCollectionRecord(id: UUID().uuidString, name: String(localized: "My Videos"))]
@@ -49,10 +57,19 @@ final class AppModel {
 
     func isAvailable(_ video: Video) -> Bool { video.remote == nil || available.contains(video.id) }
 
+    /// The local file, or the published one until it is downloaded.
+    func playbackURL(of video: Video) -> URL { isAvailable(video) ? video.url : video.remote?.url ?? video.url }
+
     func missingVideos(in collection: VideoCollection) -> [Video] { collection.videos.filter { !isAvailable($0) } }
+
+    func retryCatalog() {
+        catalogFailed = false
+        Task { await loadCatalog() }
+    }
 
     private func loadCatalog() async {
         let collections = await Catalog.load()
+        catalogFailed = collections.isEmpty
         guard !collections.isEmpty else { return }
         catalog = collections
         let catalogVideos = collections.flatMap(\.videos)
@@ -60,36 +77,44 @@ final class AppModel {
         Catalog.removeFiles(notIn: Set(catalogVideos.map(\.url)))
         rebuildCollections()
         onChange?()
-        for collection in collections where collection.autoDownload {
-            download(collection, reportErrors: false)
+        for collection in collections {
+            let automatic = missingVideos(in: collection).filter { $0.remote?.autoDownload == true }
+            Task { await download(automatic, reportErrors: false) }
         }
         // Optional videos that are already chosen as a wallpaper but aren't on disk (yet, or anymore).
-        let chosen = displays.values.flatMap { [$0.shared].compactMap { $0 } + Array($0.spaces.values) }
-        let missing = Set(chosen.flatMap { videos(for: $0.source) }.filter { !isAvailable($0) }).sorted {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
-        }
-        Task {
-            for video in missing { await download(video, reportErrors: false) }
-        }
+        let missing = chosenVideos.filter { !isAvailable($0) }.sortedByName()
+        Task { await download(missing, reportErrors: false) }
     }
 
-    private func videos(for source: WallpaperSource) -> [Video] {
+    /// Every video some display or Space uses.
+    private var chosenVideos: [Video] {
+        let wallpapers = displays.values.flatMap { [$0.shared].compactMap { $0 } + Array($0.spaces.values) }
+        return Array(Set(wallpapers.flatMap { videos(for: $0.source) }))
+    }
+
+    func videos(for source: WallpaperSource) -> [Video] {
         switch source {
         case .video(let id): video(id).map { [$0] } ?? []
+        case .videos(let ids): ids.compactMap(video).sortedByName()
         case .collection(let id): collection(id)?.videos ?? []
         }
     }
 
     func download(_ collection: VideoCollection, reportErrors: Bool) {
-        Task {
-            for video in missingVideos(in: collection) {
-                await download(video, reportErrors: reportErrors)
-            }
-        }
+        Task { await download(missingVideos(in: collection), reportErrors: reportErrors) }
     }
 
-    @discardableResult
-    func download(_ video: Video, reportErrors: Bool) async -> Bool {
+    /// One after another, with a single message at the end if any failed.
+    private func download(_ videos: [Video], reportErrors: Bool) async {
+        var failed: [Video] = []
+        for video in videos where await !download(video) { failed.append(video) }
+        guard reportErrors, let first = failed.first else { return }
+        errorMessage = failed.count == 1
+            ? String(localized: "\(first.name) could not be downloaded. Check your internet connection.")
+            : String(localized: "\(failed.count) videos could not be downloaded. Check your internet connection.")
+    }
+
+    private func download(_ video: Video) async -> Bool {
         guard let remote = video.remote, !available.contains(video.id) else { return true }
         if let task = downloadTasks[video.id] { return await task.value }
         let task = Task { () -> Bool in
@@ -109,10 +134,26 @@ final class AppModel {
         if succeeded {
             available.insert(video.id)
             onChange?()
-        } else if reportErrors {
-            errorMessage = String(localized: "\(video.name) could not be downloaded. Check your internet connection.")
         }
         return succeeded
+    }
+
+    // MARK: Storage
+
+    /// Optional catalog videos on disk that no display uses.
+    private var unusedDownloads: [Video] {
+        let chosen = Set(chosenVideos)
+        return allVideos.videos.filter { $0.remote?.autoDownload == false && isAvailable($0) && !chosen.contains($0) }
+    }
+
+    var unusedDownloadBytes: Int { unusedDownloads.compactMap(\.remote?.size).reduce(0, +) }
+
+    /// They stay in the catalog and download again when chosen.
+    func removeUnusedDownloads() {
+        for video in unusedDownloads where (try? FileManager.default.removeItem(at: video.url)) != nil {
+            available.remove(video.id)
+        }
+        onChange?()
     }
 
     // MARK: Lookup
@@ -124,13 +165,34 @@ final class AppModel {
 
     var userCollectionList: [VideoCollection] { collections.filter { !$0.isBuiltIn } }
 
-    func collection(_ id: String) -> VideoCollection? { collections.first { $0.id == id } }
+    /// Every collection together. It can rotate like any other, and so can the favorites.
+    private(set) var allVideos = VideoCollection(id: "all", name: "", isBuiltIn: true, videos: [])
 
-    func video(_ id: String) -> Video? {
-        for collection in collections {
-            if let video = collection.videos.first(where: { $0.id == id }) { return video }
+    var favoriteVideos: VideoCollection {
+        VideoCollection(id: "favorites", name: String(localized: "Favorites"), isBuiltIn: true,
+                        videos: allVideos.videos.filter { favorites.contains($0.id) })
+    }
+
+    /// What the active display shows, whichever collections it comes from.
+    var selectedVideos: VideoCollection {
+        VideoCollection(id: "selected", name: String(localized: "Selected"), isBuiltIn: true,
+                        videos: activeDisplay.flatMap(wallpaper(for:)).map { videos(for: $0.source) } ?? [])
+    }
+
+    func collection(_ id: String) -> VideoCollection? {
+        switch id {
+        case allVideos.id: allVideos
+        case "favorites": favoriteVideos
+        case "selected": selectedVideos
+        default: collections.first { $0.id == id }
         }
-        return nil
+    }
+
+    func video(_ id: String) -> Video? { allVideos.videos.first { $0.id == id } }
+
+    func toggleFavorite(_ video: Video) {
+        if favorites.remove(video.id) == nil { favorites.insert(video.id) }
+        save()
     }
 
     func space(of display: String) -> String { spaces[display] ?? "default" }
@@ -141,28 +203,40 @@ final class AppModel {
 
     // MARK: Wallpaper settings
 
-    /// Catalog videos that aren't on disk yet are downloaded first; the current
-    /// wallpaper stays until one of them is ready.
     func assign(_ source: WallpaperSource, to display: String) {
-        requested[display] = source
-        let videos = videos(for: source)
-        let missing = videos.filter { !isAvailable($0) }
-        var applied = missing.count < videos.count || videos.isEmpty
-        if applied { apply(source, to: display) }
-        guard !missing.isEmpty else { return }
-        Task {
-            for video in missing {
-                guard await download(video, reportErrors: true), !applied, requested[display] == source else { continue }
-                apply(source, to: display)
-                applied = true
-            }
-        }
-    }
-
-    private func apply(_ source: WallpaperSource, to display: String) {
         var wallpaper = self.wallpaper(for: display) ?? Wallpaper(source: source)
         wallpaper.source = source
         store(wallpaper, for: display)
+        // It plays from the network meanwhile. The copy saves streaming it again on every
+        // loop, and the lock screen needs a file.
+        let missing = videos(for: source).filter { !isAvailable($0) }
+        Task { await download(missing, reportErrors: true) }
+    }
+
+    /// Whether any display has a video wallpaper.
+    var hasWallpaper: Bool { displays.values.contains { $0.shared != nil || !$0.spaces.isEmpty } }
+
+    /// Back to the macOS wallpaper on this display, on all its Spaces.
+    func removeWallpaper(from display: String) {
+        displays[display] = DisplayConfig(allSpaces: displays[display]?.allSpaces ?? true)
+        save()
+    }
+
+    func useOnAllDisplays(_ wallpaper: Wallpaper) {
+        for screen in screens { displays[screen.id] = DisplayConfig(shared: wallpaper) }
+        save()
+    }
+
+    /// Adds the video to the ones that rotate on the display, or takes it out. The last one stays.
+    func toggle(_ video: Video, on display: String) {
+        var ids = wallpaper(for: display).map { videos(for: $0.source).map(\.id) } ?? []
+        if let index = ids.firstIndex(of: video.id) {
+            guard ids.count > 1 else { return }
+            ids.remove(at: index)
+        } else {
+            ids.append(video.id)
+        }
+        assign(ids.count == 1 ? .video(ids[0]) : .videos(ids), to: display)
     }
 
     func updateWallpaper(for display: String, _ change: (inout Wallpaper) -> Void) {
@@ -215,7 +289,7 @@ final class AppModel {
 
     func deleteCollection(_ id: String) {
         guard let index = userCollections.firstIndex(where: { $0.id == id }) else { return }
-        userCollections[index].videos.forEach { removeFiles(of: $0.id) }
+        userCollections[index].videos.forEach(trash)
         userCollections.remove(at: index)
         if userCollections.isEmpty {
             userCollections = [UserCollectionRecord(id: UUID().uuidString, name: String(localized: "My Videos"))]
@@ -239,9 +313,9 @@ final class AppModel {
 
     func deleteVideo(_ id: String) {
         for index in userCollections.indices {
+            userCollections[index].videos.filter { $0.id == id }.forEach(trash)
             userCollections[index].videos.removeAll { $0.id == id }
         }
-        removeFiles(of: id)
         save()
     }
 
@@ -252,13 +326,17 @@ final class AppModel {
         importing += files.count
         Task {
             var failed: [String] = []
+            var repeated = 0
             for file in files {
                 let id = UUID().uuidString
                 let accessing = file.startAccessingSecurityScopedResource()
                 do {
                     try FileManager.default.createDirectory(at: Paths.videos, withIntermediateDirectories: true)
                     try await VideoImporter.importVideo(from: file, to: Paths.userVideo(id))
-                    if let index = userCollections.firstIndex(where: { $0.id == collectionID }) {
+                    if await isInLibrary(Paths.userVideo(id)) {
+                        repeated += 1
+                        removeFiles(of: id)
+                    } else if let index = userCollections.firstIndex(where: { $0.id == collectionID }) {
                         userCollections[index].videos.append(
                             UserVideoRecord(id: id, name: file.deletingPathExtension().lastPathComponent))
                         save()
@@ -274,6 +352,8 @@ final class AppModel {
             }
             if !failed.isEmpty {
                 errorMessage = String(localized: "These files could not be imported: \(failed.joined(separator: ", "))")
+            } else if repeated > 0 {
+                errorMessage = String(localized: "\(repeated) videos were already in the library and were not added again.")
             }
         }
     }
@@ -294,6 +374,31 @@ final class AppModel {
         }
     }
 
+    /// Whether the library already has this footage, under any name.
+    private func isInLibrary(_ file: URL) async -> Bool {
+        guard let new = await VideoImporter.fingerprint(of: file) else { return false }
+        for video in allVideos.videos where isAvailable(video) {
+            if await VideoImporter.fingerprint(of: video.url) == new { return true }
+        }
+        return false
+    }
+
+    /// The Trash gets the file under the name it has in the app.
+    private func trash(_ record: UserVideoRecord) {
+        let fm = FileManager.default
+        let folder = fm.temporaryDirectory.appending(path: record.id)
+        let named = folder.appending(path: record.name.replacing("/", with: "-") + ".mov")
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        if (try? fm.moveItem(at: Paths.userVideo(record.id), to: named)) != nil {
+            if (try? fm.trashItem(at: named, resultingItemURL: nil)) == nil {
+                log.error("Could not move \(record.id, privacy: .public) to the Trash")
+            }
+        }
+        try? fm.removeItem(at: folder)
+        removeFiles(of: record.id)
+        favorites.remove(record.id)
+    }
+
     private func removeFiles(of id: String) {
         try? FileManager.default.removeItem(at: Paths.userVideo(id))
         Thumbnails.shared.remove(id)
@@ -306,7 +411,7 @@ final class AppModel {
     }
 
     private func writeState() {
-        let state = PersistedState(collections: userCollections, displays: displays, lockAssets: lockAssets)
+        let state = PersistedState(collections: userCollections, displays: displays, lockAssets: lockAssets, favorites: favorites)
         do {
             try FileManager.default.createDirectory(at: Paths.support, withIntermediateDirectories: true)
             let encoder = JSONEncoder()
@@ -326,5 +431,7 @@ final class AppModel {
                 }.sortedByName())
         }
         collections = catalog + user
+        allVideos = VideoCollection(id: "all", name: String(localized: "All Videos"), isBuiltIn: true,
+                                    videos: collections.flatMap(\.videos).sortedByName())
     }
 }

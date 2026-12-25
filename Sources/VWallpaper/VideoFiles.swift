@@ -20,6 +20,14 @@ enum VideoImporter {
         try await export.export(to: destination, as: .mov)
     }
 
+    /// Length and size of the video track. Rewriting the container doesn't change them, so two
+    /// files that match hold the same footage.
+    static func fingerprint(of url: URL) async -> [Int64]? {
+        guard let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
+              let (range, bytes) = try? await track.load(.timeRange, .totalSampleDataLength), bytes > 0 else { return nil }
+        return [Int64((range.duration.seconds * 1000).rounded()), bytes]
+    }
+
     static func frame(of url: URL, maxSize: CGSize) async throws -> CGImage {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true

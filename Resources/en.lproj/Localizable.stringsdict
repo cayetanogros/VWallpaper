@@ -2,37 +2,53 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-		<key>%lld videos</key>
+	<key>%lld videos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
 		<dict>
-			<key>NSStringLocalizedFormatKey</key>
-			<string>%#@n@</string>
-			<key>n</key>
-			<dict>
-				<key>NSStringFormatSpecTypeKey</key>
-				<string>NSStringPluralRuleType</string>
-				<key>NSStringFormatValueTypeKey</key>
-				<string>lld</string>
-				<key>one</key>
-				<string>%lld video</string>
-				<key>other</key>
-				<string>%lld videos</string>
-			</dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld video</string>
+			<key>other</key>
+			<string>%lld videos</string>
 		</dict>
-		<key>Importing %lld videos…</key>
+	</dict>
+	<key>Importing %lld videos…</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
 		<dict>
-			<key>NSStringLocalizedFormatKey</key>
-			<string>%#@n@</string>
-			<key>n</key>
-			<dict>
-				<key>NSStringFormatSpecTypeKey</key>
-				<string>NSStringPluralRuleType</string>
-				<key>NSStringFormatValueTypeKey</key>
-				<string>lld</string>
-				<key>one</key>
-				<string>Importing %lld video…</string>
-				<key>other</key>
-				<string>Importing %lld videos…</string>
-			</dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Importing %lld video…</string>
+			<key>other</key>
+			<string>Importing %lld videos…</string>
 		</dict>
+	</dict>
+	<key>%lld videos were already in the library and were not added again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>1 video was already in the library and was not added again.</string>
+			<key>other</key>
+			<string>%lld videos were already in the library and were not added again.</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

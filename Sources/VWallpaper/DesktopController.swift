@@ -5,7 +5,8 @@ import AppKit
 @MainActor
 final class DesktopController {
     private struct Rotation {
-        var collectionID: String
+        /// What rotates: a collection id, or "videos" for videos picked one by one.
+        var group: String
         var shuffle: Bool
         var order: [String]
         var index: Int
@@ -27,12 +28,18 @@ final class DesktopController {
         self.model = model
         lockScreen = LockScreenSync(model: model)
         model.onChange = { [weak self] in self?.refresh() }
+        model.onPauseChange = { [weak self] in self?.updatePause() }
+        model.onNext = { [weak self] in self?.next(on: $0) }
+        Power.observe { [weak self] in self?.updatePause() }
 
         let workspace = NSWorkspace.shared.notificationCenter
         observe(workspace, NSWorkspace.activeSpaceDidChangeNotification) { $0.refresh() }
         observe(workspace, NSWorkspace.screensDidSleepNotification) { $0.setDisplaysAsleep(true) }
         observe(workspace, NSWorkspace.screensDidWakeNotification) { $0.setDisplaysAsleep(false) }
+        observe(NotificationCenter.default, .NSProcessInfoPowerStateDidChange) { $0.updatePause() }
+        observe(NotificationCenter.default, UserDefaults.didChangeNotification) { $0.updatePause() }
         observe(NotificationCenter.default, NSApplication.didChangeScreenParametersNotification) { $0.refresh() }
+        updatePause()
         refresh()
     }
 
@@ -58,15 +65,15 @@ final class DesktopController {
                 removeWindow(for: display)
                 continue
             }
-            let window = screens[display] ?? DesktopWindow(screen: screen, asleep: displaysAsleep)
+            let window = screens[display] ?? DesktopWindow(screen: screen, halted: isHalted)
             screens[display] = window
             window.place(on: screen)
-            window.view.show(url: video.url, fit: wallpaper.fit, color: wallpaper.color.nsColor)
+            window.view.show(url: model.playbackURL(of: video), fit: wallpaper.fit, color: wallpaper.color.nsColor)
             if model.nowShowing[display] != video.id {
                 log.notice("Display \(display, privacy: .public) shows \(video.id, privacy: .public)")
                 model.nowShowing[display] = video.id
             }
-            lockVideos[display] = video
+            if model.isAvailable(video) { lockVideos[display] = video }
         }
 
         let connected = Set(screenInfos.map(\.id))
@@ -81,14 +88,17 @@ final class DesktopController {
         switch wallpaper.source {
         case .video(let id):
             timers.removeValue(forKey: display)?.invalidate()
-            return model.video(id).flatMap { model.isAvailable($0) ? $0 : nil }
-        case .collection(let collectionID):
-            // Only downloaded videos rotate; the rest join as they arrive.
-            let ids = model.collection(collectionID)?.videos.filter(model.isAvailable).map(\.id) ?? [] // alphabetical
+            return model.video(id)
+        case .videos, .collection:
+            let group = if case .collection(let id) = wallpaper.source { id } else { "videos" }
+            // Downloaded videos rotate and the rest join as they arrive. With none yet, stream them.
+            let videos = model.videos(for: wallpaper.source) // alphabetical
+            let downloaded = videos.filter(model.isAvailable)
+            let ids = (downloaded.isEmpty ? videos : downloaded).map(\.id)
             guard !ids.isEmpty else { return nil }
             let key = "\(display)|\(slot)"
             var rotation: Rotation
-            if let existing = rotations[key], existing.collectionID == collectionID {
+            if let existing = rotations[key], existing.group == group {
                 rotation = existing
                 if rotation.shuffle != wallpaper.shuffle || Set(rotation.order) != Set(ids) {
                     // Keep the video on screen when the order or the collection's contents change.
@@ -99,7 +109,9 @@ final class DesktopController {
                 }
             } else {
                 let order = wallpaper.shuffle ? ids.shuffled() : ids
-                rotation = Rotation(collectionID: collectionID, shuffle: wallpaper.shuffle, order: order, index: 0, changedAt: .now)
+                // Start from the video on screen if it is one of them.
+                let index = model.nowShowing[display].flatMap(order.firstIndex) ?? 0
+                rotation = Rotation(group: group, shuffle: wallpaper.shuffle, order: order, index: index, changedAt: .now)
             }
             let interval = TimeInterval(wallpaper.minutes * 60)
             if Date.now.timeIntervalSince(rotation.changedAt) >= interval {
@@ -109,6 +121,17 @@ final class DesktopController {
             schedule(display: display, at: rotation.changedAt.addingTimeInterval(interval))
             return model.video(rotation.current)
         }
+    }
+
+    private func next(on display: String?) {
+        for id in display.map({ [$0] }) ?? Array(screens.keys) {
+            guard let config = model.displays[id] else { continue }
+            let key = "\(id)|\(config.slot(space: model.space(of: id)))"
+            guard var rotation = rotations[key], rotation.order.count > 1 else { continue }
+            advance(&rotation)
+            rotations[key] = rotation
+        }
+        refresh()
     }
 
     private func advance(_ rotation: inout Rotation) {
@@ -144,8 +167,19 @@ final class DesktopController {
 
     private func setDisplaysAsleep(_ asleep: Bool) {
         displaysAsleep = asleep
-        screens.values.forEach { $0.asleep = asleep }
+        updatePause()
         if !asleep { refresh() }
+    }
+
+    private var isHalted: Bool { displaysAsleep || model.pauseReason != nil }
+
+    private func updatePause() {
+        let reason: PauseReason? = if model.pausedByUser { .user }
+            else if Preferences.isOn(Preferences.pauseOnBattery), Power.isOnBattery { .battery }
+            else if Preferences.isOn(Preferences.pauseInLowPower), ProcessInfo.processInfo.isLowPowerModeEnabled { .lowPower }
+            else { nil }
+        if model.pauseReason != reason { model.pauseReason = reason }
+        for window in screens.values where window.halted != isHalted { window.halted = isHalted }
     }
 
     private func observe(_ center: NotificationCenter, _ name: Notification.Name, _ action: @escaping (DesktopController) -> Void) {
@@ -165,10 +199,11 @@ private final class DesktopWindow {
     let view: VideoWallpaperView
     private var occlusionObserver: NSObjectProtocol?
 
-    var asleep: Bool { didSet { updatePlayback() } }
+    /// Paused whatever is on top of it.
+    var halted: Bool { didSet { updatePlayback() } }
 
-    init(screen: NSScreen, asleep: Bool) {
-        self.asleep = asleep
+    init(screen: NSScreen, halted: Bool) {
+        self.halted = halted
         view = VideoWallpaperView(frame: CGRect(origin: .zero, size: screen.frame.size))
         window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)))
@@ -202,6 +237,6 @@ private final class DesktopWindow {
     }
 
     private func updatePlayback() {
-        view.setPaused(asleep || !window.occlusionState.contains(.visible))
+        view.setPaused(halted || !window.occlusionState.contains(.visible))
     }
 }

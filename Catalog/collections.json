@@ -1,10 +1,50 @@
 [
-  { "id": "espacio", "name": { "es": "Espacio", "en": "Space" }, "folder": "default", "prefix": "espacio-", "autoDownload": true },
-  { "id": "paisaje", "name": { "es": "Paisaje", "en": "Landscape" }, "folder": "default", "prefix": "paisaje-", "autoDownload": true },
-  { "id": "neon", "name": { "es": "Neón", "en": "Neon" }, "folder": "default", "prefix": "neon-", "autoDownload": true },
-  { "id": "macro", "name": { "es": "Macro", "en": "Macro" }, "folder": "default", "prefix": "macro-", "autoDownload": true },
+  { "id": "espacio", "name": { "es": "Espacio", "en": "Space" }, "folder": "default", "prefix": "espacio-", "autoDownload": true,
+    "videos": [
+      { "name": "espacio-6", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Floating%20In%20Space%20loop.mp4",
+        "thumbnail": "cine/thumbnails/floating-in-space.jpg", "size": 31160045,
+        "sha256": "f2a018f41aca5816a99c19126ae0435cfa301d34e2209511747f26c0d1872d9c", "autoDownload": false }
+    ] },
+  { "id": "paisaje", "name": { "es": "Paisaje", "en": "Landscape" }, "folder": "default", "prefix": "paisaje-", "autoDownload": true,
+    "videos": [
+      { "name": "paisaje-5", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Ocean%20Sunset%20loop.mp4",
+        "thumbnail": "cine/thumbnails/ocean-sunset.jpg", "size": 21761052,
+        "sha256": "d0205bd920c8f710e1b6f0b12a58309e4243ea3c3077fa9fe46643d392dd552d", "autoDownload": false },
+      { "name": "paisaje-6", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Thunderstorm%20loop.mp4",
+        "thumbnail": "cine/thumbnails/thunderstorm.jpg", "size": 24860693,
+        "sha256": "290de67268ec875c1f23c4df118d7ee920acf2cfa123fc44da45a3470982b39b", "autoDownload": false }
+    ] },
+  { "id": "neon", "name": { "es": "Neón", "en": "Neon" }, "folder": "default", "prefix": "neon-", "autoDownload": true,
+    "videos": [
+      { "name": "neon-4", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Neon%20Beach%20loop.mp4",
+        "thumbnail": "cine/thumbnails/neon-beach.jpg", "size": 285495797,
+        "sha256": "769f68bf58191d7a0a45bfce2e89ef84fd8a721ec52bd165b47c7ed6fac62e20", "autoDownload": false },
+      { "name": "neon-5", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Psychedelic%20Tunnel%20loop.mp4",
+        "thumbnail": "cine/thumbnails/psychedelic-tunnel.jpg", "size": 33432925,
+        "sha256": "cc8bd93ac8b81c5614283276187c242d89b580f94548a6ae9c58b8be1cbe4d87", "autoDownload": false }
+    ] },
+  { "id": "macro", "name": { "es": "Macro", "en": "Macro" }, "folder": "default", "prefix": "macro-", "autoDownload": true,
+    "videos": [
+      { "name": "macro-3", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Rippled%20Sand%20loop.mp4",
+        "thumbnail": "cine/thumbnails/rippled-sand.jpg", "size": 82303016,
+        "sha256": "78a4f722da0de536ee2b2775377bf73622fddd23f638d5aca9f153fb83208404", "autoDownload": false }
+    ] },
   {
     "id": "cine", "name": { "es": "Cine", "en": "Cinema" }, "folder": "cine", "prefix": "cine-", "autoDownload": false,
-    "author": { "name": "@doganuraldesign", "url": "https://www.instagram.com/doganuraldesign/" }
+    "author": { "name": "@doganuraldesign", "url": "https://www.instagram.com/doganuraldesign/" },
+    "videos": [
+      { "name": "cine-12", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/cine-img-23.mp4",
+        "thumbnail": "cine/thumbnails/cine-video-23.jpg", "size": 2649005,
+        "sha256": "bff82fd3f0183e050f4b93c82266c1e14c39bd8491201b66c474d256bd52ac19" },
+      { "name": "cine-13", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/cine-img-38.mp4",
+        "thumbnail": "cine/thumbnails/cine-video-38.jpg", "size": 12940537,
+        "sha256": "74f325686c3404dddc32c9caf3a6ec8485e483e885120cb49d4dc83b92a72016" },
+      { "name": "cine-14", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/Samurai%20loop.mp4",
+        "thumbnail": "cine/thumbnails/samurai.jpg", "size": 7050960,
+        "sha256": "b3e31490ea9f59d229c7486ba0c40996bc3abfeb7d75722265076d230935b64e" },
+      { "name": "cine-15", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/tmp3kh2u5mx.mp4",
+        "thumbnail": "cine/thumbnails/cine-video-39.jpg", "size": 4669632,
+        "sha256": "6cba507e3cf6a97a77d981a00c426418fcb2660a6a7ebd4d9a19ea46257421e8" }
+    ]
   }
 ]

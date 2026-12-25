@@ -45,7 +45,13 @@ struct RGBColor: Codable, Equatable {
 
 enum WallpaperSource: Codable, Hashable {
     case video(String)
+    /// Videos picked one by one, from any collection, that rotate.
+    case videos([String])
     case collection(String)
+
+    var rotates: Bool {
+        if case .video = self { false } else { true }
+    }
 }
 
 struct Wallpaper: Codable, Equatable {
@@ -92,6 +98,8 @@ struct RemoteFile: Hashable {
     let thumbnail: URL
     let size: Int
     let sha256: String
+    /// Downloaded on its own at launch; other catalog videos download when chosen.
+    let autoDownload: Bool
 }
 
 struct Author: Codable, Hashable {
@@ -105,8 +113,6 @@ struct VideoCollection: Identifiable, Hashable {
     let isBuiltIn: Bool
     var videos: [Video]
     var author: Author? = nil
-    /// Downloaded on its own at launch; the rest of the catalog is optional.
-    var autoDownload = false
 }
 
 struct ScreenInfo: Identifiable, Equatable {
@@ -119,6 +125,13 @@ struct LockAsset: Codable, Equatable {
     var assetID: String
     var videoID: String
     var name: String
+}
+
+/// Why the wallpaper is standing still although the desktop is visible.
+enum PauseReason: Equatable {
+    case user
+    case battery
+    case lowPower
 }
 
 enum LockStatus: Equatable {
@@ -146,6 +159,8 @@ struct PersistedState: Codable {
     var collections: [UserCollectionRecord] = []
     var displays: [String: DisplayConfig] = [:]
     var lockAssets: [String: LockAsset] = [:]
+    /// Optional: files written by earlier versions don't have it.
+    var favorites: Set<String>?
 }
 
 enum Paths {

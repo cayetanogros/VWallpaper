@@ -12,10 +12,12 @@ struct Source: Decodable {
     let prefix: String
     let autoDownload: Bool
     let author: Author?
+    /// Videos already published elsewhere, listed as they go in the catalog. `file` is a full URL.
+    let videos: [Entry]?
 }
 
 struct Author: Codable { let name: String; let url: String }
-struct Entry: Encodable { let name, file, thumbnail: String; let size: Int; let sha256: String }
+struct Entry: Codable { let name, file, thumbnail: String; let size: Int; let sha256: String; var autoDownload: Bool? }
 struct Collection: Encodable {
     let id: String
     let name: [String: String]
@@ -58,6 +60,7 @@ for source in sources {
         let size = try fm.attributesOfItem(atPath: url.path)[.size] as! Int
         entries.append(Entry(name: name, file: "\(source.folder)/\(file)", thumbnail: thumbnail, size: size, sha256: try sha256(url)))
     }
+    entries += source.videos ?? []
     print("\(source.id): \(entries.count) videos")
     collections.append(Collection(id: source.id, name: source.name, autoDownload: source.autoDownload,
                                   author: source.author, videos: entries))

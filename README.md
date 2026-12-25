@@ -1,5 +1,10 @@
 # VWallpaper
 
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-en.mp4"><img src="docs/img/video-en.jpg" width="820" alt="Watch the VWallpaper video, 44 seconds"></a><br>
+  <sub>Click to watch the video, with sound (44 s). <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-es.mp4">Ver en español</a>.</sub>
+</p>
+
 Video wallpapers for macOS 26 Tahoe. Videos play muted and in a loop behind the desktop icons, with no playback controls: they look like a normal wallpaper that moves. The lock screen shows the same video.
 
 The interface follows the system language (English or Spanish).
@@ -8,7 +13,11 @@ The interface follows the system language (English or Spanish).
 
 - Pick a different video for each display, or for each Space, the same way System Settings > Wallpaper works ("Show on all Spaces").
 - Collections: the catalog's plus your own. Add your videos (MOV, MP4, M4V) by dragging them in or with Add Videos. They are copied into the app without sound, so you can move or delete the originals.
-- Rotate a collection: change video every 1 to 90 minutes, in alphabetical order or shuffled, with a soft 2-second cross-fade.
+- Rotate a collection, or several videos you pick from any of them: change video every 1 to 90 minutes, in alphabetical order or shuffled, with a soft 2-second cross-fade.
+- Click a thumbnail to select or deselect it. Hover over it for a live preview. Favorites and search work across every collection.
+- Next Wallpaper and Pause in the menu bar, the Dock menu and the Wallpaper menu (Option-Command-N and Option-Command-P).
+- Optional pause on battery or in Low Power Mode, in Settings.
+- Remove Video Wallpaper gives macOS back the wallpaper you had.
 - Fill Screen, Fit to Screen, Stretch to Fill Screen or Center, with a fill color.
 - The video freezes on its current frame while the desktop is hidden (full-screen apps, windows covering it, display asleep), so it costs no CPU when nobody can see it.
 - Starts at login, in the background.
@@ -33,17 +42,19 @@ The app doesn't bundle any videos. It downloads them from a public catalog, set 
 
 | Collection | Videos | Download | Author |
 | --- | --- | --- | --- |
-| Espacio / Space | 5 | automatic, at first launch | VWallpaper |
-| Paisaje / Landscape | 4 | automatic | VWallpaper |
-| Neón / Neon | 3 | automatic | VWallpaper |
-| Macro | 2 | automatic | VWallpaper |
-| Cine / Cinema | 11 | optional: when chosen, or with Download All | [@doganuraldesign](https://www.instagram.com/doganuraldesign/), published with permission |
+| Espacio / Space | 6 | automatic, at first launch (1 to 5) | VWallpaper |
+| Paisaje / Landscape | 6 | automatic (1 to 4) | VWallpaper |
+| Neón / Neon | 5 | automatic (1 to 3) | VWallpaper |
+| Macro | 3 | automatic (1 and 2) | VWallpaper |
+| Cine / Cinema | 15 | optional | 1 to 11: [@doganuraldesign](https://www.instagram.com/doganuraldesign/), published with permission. 12 to 15: VWallpaper |
+
+The other videos are larger or optional: they play from the network as soon as you choose them, while a copy downloads for the next loops, offline use and the lock screen.
 
 Downloads are checked against a SHA-256 checksum and kept in `~/Library/Application Support/VWallpaper/Catalog/`, so they keep working offline.
 
 ### Publishing the catalog
 
-1. Put the videos in `Catalog/<folder>/` and list the collections in `Catalog/collections.json`. Each collection takes the files of its `folder` that start with its `prefix`, in alphabetical order.
+1. Put the videos in `Catalog/<folder>/` and list the collections in `Catalog/collections.json`. Each collection takes the files of its `folder` that start with its `prefix`, in alphabetical order. To add a video that is already published, list it in the collection's `videos` with its full URL, size and checksum; `"autoDownload": false` keeps it from downloading at launch.
 2. Run `swift scripts/make-catalog.swift`. It writes `Catalog/catalog.json` with sizes and checksums, and the thumbnails.
 3. Create a Cloudflare R2 bucket and turn on its public access (the r2.dev URL or a custom domain).
 4. Run `npx wrangler login`, then `scripts/upload-catalog.sh <bucket>`.
@@ -63,14 +74,14 @@ macOS has no public API for video on the lock screen. VWallpaper registers the v
 
 After each change, VWallpaper restarts `WallpaperAgent` so the system picks it up. This relies on undocumented internals and may stop working after a macOS update. It also replaces the wallpaper you had selected in System Settings.
 
-Before the first change, the original files are copied to `~/Library/Application Support/VWallpaper/Backup/`. To go back to your previous wallpaper, quit VWallpaper and run:
+Before the first change, the original files are copied to `~/Library/Application Support/VWallpaper/Backup/`. To go back to your previous wallpaper, choose Remove Video Wallpaper in the menu next to the wallpaper's name, or pick another one in System Settings > Wallpaper.
+
+If you already deleted the app, run:
 
 ```sh
 cp ~/Library/Application\ Support/VWallpaper/Backup/Index.plist ~/Library/Application\ Support/com.apple.wallpaper/Store/Index.plist
 killall WallpaperAgent
 ```
-
-Or just choose another wallpaper in System Settings > Wallpaper.
 
 ## Private APIs
 

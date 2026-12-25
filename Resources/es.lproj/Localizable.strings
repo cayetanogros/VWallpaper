@@ -13,19 +13,14 @@
 "Delete…" = "Eliminar…";
 "Delete the collection \"%@\" and its videos?" = "¿Eliminar la colección «%@» y sus vídeos?";
 "Delete \"%@\"?" = "¿Eliminar «%@»?";
-"This removes the copy stored by VWallpaper. Your original file is not affected." = "Se borra la copia guardada en VWallpaper. El archivo original no se toca.";
 "Add Videos" = "Añadir vídeos";
 "Add Videos…" = "Añadir vídeos…";
 "Add videos to a collection" = "Añadir vídeos a una colección";
 "These files could not be imported: %@" = "No se han podido importar estos archivos: %@";
 "Something went wrong" = "Algo ha fallado";
 "OK" = "OK";
-"Set as Wallpaper" = "Usar como fondo de pantalla";
 "Move to" = "Mover a";
-"Drop videos here or click Add Videos." = "Arrastra vídeos aquí o pulsa Añadir vídeos.";
 "MOV, MP4 or M4V. They are copied into VWallpaper without sound." = "MOV, MP4 o M4V. Se copian en VWallpaper sin sonido.";
-"Rotate collection" = "Rotar colección";
-"Every video, one after another" = "Todos los vídeos, uno tras otro";
 
 /* Display settings */
 "Display" = "Pantalla";
@@ -39,7 +34,6 @@
 "Change every" = "Cambiar cada";
 "%lld min" = "%lld min";
 "Shuffle" = "Orden aleatorio";
-"Choose a video or a collection below." = "Elige un vídeo o una colección.";
 "Missing video" = "Vídeo no encontrado";
 "Rotating %@" = "Rotando %@";
 "No video wallpaper" = "Sin fondo de vídeo";
@@ -72,3 +66,61 @@
 "Videos by %@" = "Vídeos de %@";
 "Downloads when you choose it" = "Se descarga al elegirlo";
 "%@ could not be downloaded. Check your internet connection." = "No se ha podido descargar %@. Comprueba la conexión a internet.";
+"All Videos" = "Todos los vídeos";
+"Rotating %lld videos" = "Rotando %lld vídeos";
+"Show Only This Video" = "Mostrar solo este vídeo";
+
+/* Library views */
+"Favorites" = "Favoritos";
+"Selected" = "Seleccionados";
+"Search videos" = "Buscar vídeos";
+"Select several videos to rotate them." = "Selecciona varios vídeos para que vayan rotando.";
+"Rotate All" = "Rotar todos";
+"Shows every video of this collection, one after another" = "Muestra todos los vídeos de esta colección, uno tras otro";
+"Keep Only the Current One" = "Dejar solo el actual";
+"Keeps them on this Mac, to use them offline" = "Los guarda en este Mac para usarlos sin conexión";
+"Add to Favorites" = "Añadir a favoritos";
+"Remove from Favorites" = "Quitar de favoritos";
+"On screen now" = "En pantalla ahora";
+"No Favorites Yet" = "Aún no hay favoritos";
+"Click the heart on a video to find it here." = "Haz clic en el corazón de un vídeo para tenerlo aquí.";
+"Click a video in any collection to use it as your wallpaper." = "Haz clic en un vídeo de cualquier colección para usarlo de fondo.";
+"The Catalog Could Not Be Loaded" = "No se ha podido cargar el catálogo";
+"Check your internet connection. You can add your own videos meanwhile." = "Comprueba la conexión a internet. Mientras tanto, puedes añadir tus vídeos.";
+"Try Again" = "Reintentar";
+"Drop Videos Here" = "Arrastra vídeos aquí";
+"Downloading videos…" = "Descargando vídeos…";
+"%lld videos could not be downloaded. Check your internet connection." = "No se han podido descargar %lld vídeos. Comprueba la conexión a internet.";
+"The copy stored by VWallpaper goes to the Trash. Your original file is not affected." = "La copia guardada en VWallpaper va a la Papelera. El archivo original no se toca.";
+
+/* Wallpaper commands and settings */
+"Click a video below to use it as your wallpaper." = "Haz clic en un vídeo de abajo para usarlo de fondo.";
+"Next Wallpaper" = "Siguiente fondo";
+"Pause Wallpaper" = "Pausar fondo";
+"Resume Wallpaper" = "Reanudar fondo";
+"More Options" = "Más opciones";
+"Use on All Displays" = "Usar en todas las pantallas";
+"Remove Video Wallpaper" = "Quitar fondo de vídeo";
+"Changes apply to the current Space only." = "Los cambios se aplican solo al espacio actual.";
+"Paused" = "En pausa";
+"Resume" = "Reanudar";
+"Paused while on battery" = "En pausa mientras usa la batería";
+"Paused in Low Power Mode" = "En pausa por el modo de bajo consumo";
+"Settings" = "Ajustes";
+"Settings…" = "Ajustes…";
+"Open VWallpaper" = "Abrir VWallpaper";
+"Wallpaper" = "Fondo";
+"Find…" = "Buscar…";
+"Help" = "Ayuda";
+"VWallpaper on GitHub" = "VWallpaper en GitHub";
+"General" = "General";
+"Open at login" = "Abrir al iniciar sesión";
+"Show in the menu bar" = "Mostrar en la barra de menús";
+"Energy" = "Energía";
+"Pause on battery" = "Pausar con batería";
+"Pause in Low Power Mode" = "Pausar en modo de bajo consumo";
+"The wallpaper always pauses when windows cover the desktop or the display sleeps." = "El fondo siempre se pausa cuando las ventanas tapan el escritorio o la pantalla está en reposo.";
+"Storage" = "Almacenamiento";
+"Downloads you are not using" = "Descargas que no estás usando";
+"Remove" = "Eliminar";
+"Results" = "Resultados";
