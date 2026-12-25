@@ -85,16 +85,23 @@ public static class Native
 
     public static (bool Battery, bool Saver) Power() => GetSystemPowerStatus(out var p) ? (p.Line == 0, p.Saver == 1) : (false, false);
 
+    /// <summary>What the desktop is called until Explorer gives it an id, which may not happen until there is a second one.</summary>
+    public const string OnlyDesktop = "default";
+
     /// <summary>The id of the virtual desktop in use. Explorer keeps it in the registry; there is no API for it.</summary>
-    public static string CurrentDesktop()
+    public static string CurrentDesktop() => VirtualDesktop("CurrentVirtualDesktop") ?? OnlyDesktop;
+
+    public static string? FirstDesktop() => VirtualDesktop("VirtualDesktopIDs");
+
+    static string? VirtualDesktop(string value)
     {
         const string explorer = @"Software\Microsoft\Windows\CurrentVersion\Explorer\";
         foreach (var path in new[] { explorer + "VirtualDesktops", explorer + $@"SessionInfo\{System.Diagnostics.Process.GetCurrentProcess().SessionId}\VirtualDesktops" })
         {
             using var key = Registry.CurrentUser.OpenSubKey(path);
-            if (key?.GetValue("CurrentVirtualDesktop") is byte[] { Length: 16 } id) return new Guid(id).ToString();
+            if (key?.GetValue(value) is byte[] { Length: >= 16 } ids) return new Guid(ids.AsSpan(0, 16)).ToString();
         }
-        return "default";
+        return null;
     }
 
     /// <summary>Makes Explorer paint the user's own wallpaper again.</summary>

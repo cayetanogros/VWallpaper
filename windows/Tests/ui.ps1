@@ -102,7 +102,7 @@ try {
   $null = Shot "08-second-desktop"
   $shown = LogCount " shows "
   Keys 0x5B, 0x11, 0x73 # Win+Ctrl+F4
-  Check "and back" { (LogCount " shows ") -gt $shown }
+  Check "and back" { (LogCount " shows ") -gt $shown -and (Select-String -Path $log -Pattern " shows ")[-1].Line -notmatch "catalog:" }
   Copy-Item $log "$Out\log-english.txt"
   Check "nothing broke" { -not (LogHas "Exception") } 1
 

@@ -34,6 +34,14 @@ public sealed class DisplayConfig
     public Wallpaper? Shared { get; set; }
     public Dictionary<string, Wallpaper> Desktops { get; set; } = [];
 
+    /// <summary>Moves the wallpaper of a desktop to its new id. Returns whether there was one.</summary>
+    public bool NameDesktop(string old, string id)
+    {
+        if (!Desktops.Remove(old, out var wallpaper)) return false;
+        Desktops.TryAdd(id, wallpaper);
+        return true;
+    }
+
     public string Slot(string desktop) => !AllDesktops && Desktops.ContainsKey(desktop) ? desktop : "all";
     public Wallpaper? For(string desktop) => Slot(desktop) == "all" ? Shared : Desktops[desktop];
 }

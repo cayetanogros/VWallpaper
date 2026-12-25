@@ -115,7 +115,7 @@
                   <TextBlock x:Name="PauseText" Style="{StaticResource Quiet}" VerticalAlignment="Center" />
                   <Button x:Name="ResumeButton" Margin="10,0,0,0" Click="Resume_Click" />
                 </StackPanel>
-                <CheckBox x:Name="AllDesktops" Click="AllDesktops_Click" />
+                <CheckBox x:Name="AllDesktops" Checked="AllDesktops_Changed" Unchecked="AllDesktops_Changed" />
                 <TextBlock x:Name="DesktopHint" Style="{StaticResource Quiet}" Margin="0,2,0,4" />
                 <TextBlock x:Name="ChooseHint" Style="{StaticResource Quiet}" Margin="0,6,0,0" TextWrapping="Wrap" />
                 <StackPanel x:Name="LookPanel">
@@ -130,7 +130,7 @@
                       <TextBlock x:Name="MinutesText" DockPanel.Dock="Right" Width="52" VerticalAlignment="Center" Margin="12,0,0,0" />
                       <Slider x:Name="Minutes" Minimum="1" Maximum="90" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="Minutes_Changed" />
                     </DockPanel></Grid>
-                    <CheckBox x:Name="Shuffle" Click="Shuffle_Click" />
+                    <CheckBox x:Name="Shuffle" Checked="Shuffle_Changed" Unchecked="Shuffle_Changed" />
                   </StackPanel>
                 </StackPanel>
               </StackPanel>

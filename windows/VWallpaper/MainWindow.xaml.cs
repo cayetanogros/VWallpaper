@@ -309,8 +309,14 @@ public partial class MainWindow : Window
     void Heart_Click(object sender, RoutedEventArgs e) => model.ToggleFavorite(TileOf(sender).Video);
     void Next_Click(object sender, RoutedEventArgs e) => desktop.Next(model.ActiveDisplay?.Id);
     void Resume_Click(object sender, RoutedEventArgs e) => model.SetPaused(false);
-    void AllDesktops_Click(object sender, RoutedEventArgs e) => model.SetAllDesktops(AllDesktops.IsChecked == true);
-    void Shuffle_Click(object sender, RoutedEventArgs e) => model.Edit(w => w with { Shuffle = Shuffle.IsChecked == true });
+    // Not Click: screen readers toggle check boxes without clicking.
+    void AllDesktops_Changed(object sender, RoutedEventArgs e) => model.SetAllDesktops(AllDesktops.IsChecked == true);
+    void Shuffle_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = Shuffle.IsChecked == true;
+        if (model.ActiveWallpaper is { } w && w.Shuffle != on) model.Edit(w => w with { Shuffle = on });
+    }
+
     void Credit_Click(object sender, RoutedEventArgs e) { if (CreditLink.Tag is string url && url.StartsWith("https://")) Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
 
     void Display_Changed(object sender, SelectionChangedEventArgs e)
@@ -470,7 +476,8 @@ public partial class MainWindow : Window
         static CheckBox Check(string text, bool value, Action<bool> set)
         {
             var box = new CheckBox { Content = L.T(text), IsChecked = value };
-            box.Click += (_, _) => set(box.IsChecked == true);
+            box.Checked += (_, _) => set(true);
+            box.Unchecked += (_, _) => set(false);
             return box;
         }
     }

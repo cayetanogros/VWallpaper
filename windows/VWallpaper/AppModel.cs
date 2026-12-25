@@ -160,6 +160,7 @@ public sealed class AppModel
     {
         if (desktop == Desktop && pause == Pause && displays.SequenceEqual(Displays)) return;
         (Displays, Desktop, Pause) = (displays, desktop, pause);
+        if (desktop != Native.OnlyDesktop && State.Displays.Values.Count(c => c.NameDesktop(Native.OnlyDesktop, Native.FirstDesktop() ?? desktop)) > 0) Save();
         Changed?.Invoke();
     }
 
@@ -219,7 +220,8 @@ public sealed class AppModel
     {
         if (ActiveDisplay is not { } display) return;
         var config = Config(display.Id);
-        if (on && !config.AllDesktops)
+        if (config.AllDesktops == on) return;
+        if (on)
         {
             config.Shared = config.For(Desktop);
             config.Desktops = [];

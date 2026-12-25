@@ -56,6 +56,16 @@ public class Tests
     }
 
     [Fact]
+    public void TheOnlyDesktopKeepsItsWallpaperWhenItGetsAnId()
+    {
+        var own = new Wallpaper(Source.Of(["b"]));
+        var config = new DisplayConfig { AllDesktops = false, Shared = new Wallpaper(Source.Of(["a"])), Desktops = { ["default"] = own } };
+        Assert.True(config.NameDesktop("default", "1"));
+        Assert.Equal(own, config.For("1"));
+        Assert.False(config.NameDesktop("default", "2"));
+    }
+
+    [Fact]
     public void StateSurvivesARoundTrip()
     {
         var state = new State { Favorites = ["x"], PauseOnBattery = true };
