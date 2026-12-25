@@ -8,3 +8,9 @@ Catalog/catalog.json
 
 # Sources of the promo videos in docs/.
 video/
+
+# Windows build output and the downloaded player.
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+windows/lib/

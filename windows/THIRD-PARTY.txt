@@ -1,0 +1,12 @@
+VWallpaper for Windows plays video with libmpv (libmpv-2.dll), used unmodified as a
+dynamic library under the GNU Lesser General Public License, version 2.1 or later.
+You may replace the DLL with your own build.
+
+  mpv:                 https://mpv.io  (source: https://github.com/mpv-player/mpv)
+  FFmpeg, inside it:   https://ffmpeg.org  (LGPL configuration)
+  Build and its source revisions: https://github.com/zhongfly/mpv-winbuild
+  License text:        LGPL-2.1.txt, next to this file
+
+vulkan-1.dll is the Vulkan Loader by the Khronos Group, under the Apache License 2.0
+(Apache-2.0.txt, next to this file):
+https://github.com/KhronosGroup/Vulkan-Loader

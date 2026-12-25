@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>VWallpaper</RootNamespace>
+    <AssemblyName>VWallpaper</AssemblyName>
+    <Version>1.0.0</Version>
+    <Company>VWallpaper</Company>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\VWallpaper.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+    <!-- WPF0001: ThemeMode is marked experimental. WFO0003: the DPI setting lives in the manifest, for WPF. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Windows Forms is only here for the notification area icon and the color dialog. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Assets\VWallpaper.ico" />
+    <!-- Fetched by build.ps1. -->
+    <None Include="..\lib\libmpv-2.dll" Link="libmpv-2.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\lib\libmpv-2.dll')" />
+    <None Include="..\THIRD-PARTY.txt" Link="THIRD-PARTY.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LGPL-2.1.txt" Link="LGPL-2.1.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Apache-2.0.txt" Link="Apache-2.0.txt" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="Tests" />
+    <!-- libmpv needs vulkan-1.dll to load, although it draws with Direct3D here, and only graphics drivers install it. -->
+    <PackageReference Include="Silk.NET.Vulkan.Loader.Native" Version="2025.9.12" />
+  </ItemGroup>
+</Project>

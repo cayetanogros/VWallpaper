@@ -1,0 +1,100 @@
+using System.Globalization;
+
+namespace VWallpaper;
+
+/// <summary>The interface in English or, if Windows is in Spanish, in Spanish.</summary>
+public static class L
+{
+    static readonly bool Spanish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
+
+    public static string T(string text, params object[] args)
+    {
+        var translated = Spanish ? Es.GetValueOrDefault(text, text) : text;
+        return args.Length == 0 ? translated : string.Format(translated, args);
+    }
+
+    internal static readonly Dictionary<string, string> Es = new()
+    {
+        ["My Videos"] = "Mis vídeos",
+        ["Collections"] = "Colecciones",
+        ["New Collection"] = "Nueva colección",
+        ["Rename…"] = "Renombrar…",
+        ["Delete Collection…"] = "Eliminar colección…",
+        ["Rename Video"] = "Renombrar vídeo",
+        ["Rename Collection"] = "Renombrar colección",
+        ["Cancel"] = "Cancelar",
+        ["Save"] = "Guardar",
+        ["Delete…"] = "Eliminar…",
+        ["Delete the collection \"{0}\" and its videos?"] = "¿Eliminar la colección «{0}» y sus vídeos?",
+        ["Delete \"{0}\"?"] = "¿Eliminar «{0}»?",
+        ["The copy stored by VWallpaper goes to the Recycle Bin. Your original file is not affected."] = "La copia guardada en VWallpaper va a la Papelera de reciclaje. El archivo original no se toca.",
+        ["Add Videos"] = "Añadir vídeos",
+        ["These files could not be imported: {0}"] = "No se han podido importar estos archivos: {0}",
+        ["That video was already in the library and was not added again."] = "Ese vídeo ya estaba en la biblioteca y no se ha vuelto a añadir.",
+        ["{0} videos were already in the library and were not added again."] = "{0} vídeos ya estaban en la biblioteca y no se han vuelto a añadir.",
+        ["Move to"] = "Mover a",
+        ["Display"] = "Pantalla",
+        ["Show on all virtual desktops"] = "Mostrar en todos los escritorios",
+        ["Changes apply to the current desktop only."] = "Los cambios se aplican solo al escritorio actual.",
+        ["Fit"] = "Ajuste",
+        ["Fill Screen"] = "Llenar pantalla",
+        ["Fit to Screen"] = "Ajustar a la pantalla",
+        ["Stretch to Fill Screen"] = "Estirar para llenar la pantalla",
+        ["Center"] = "Centrar",
+        ["Fill color"] = "Color de relleno",
+        ["Change every"] = "Cambiar cada",
+        ["Shuffle"] = "Orden aleatorio",
+        ["Missing video"] = "Vídeo no encontrado",
+        ["Rotating {0}"] = "Rotando {0}",
+        ["Rotating {0} videos"] = "Rotando {0} vídeos",
+        ["No video wallpaper"] = "Sin fondo de vídeo",
+        ["Click a video below to use it as your wallpaper."] = "Haz clic en un vídeo de abajo para usarlo de fondo.",
+        ["{0} videos"] = "{0} vídeos",
+        ["1 video"] = "1 vídeo",
+        ["Download All ({0} MB)"] = "Descargar todo ({0} MB)",
+        ["Videos by {0}"] = "Vídeos de {0}",
+        ["Downloads when you choose it"] = "Se descarga al elegirlo",
+        ["{0} could not be downloaded. Check your internet connection."] = "No se ha podido descargar {0}. Comprueba la conexión a internet.",
+        ["{0} videos could not be downloaded. Check your internet connection."] = "No se han podido descargar {0} vídeos. Comprueba la conexión a internet.",
+        ["All Videos"] = "Todos los vídeos",
+        ["Selected"] = "Seleccionados",
+        ["Favorites"] = "Favoritos",
+        ["Results"] = "Resultados",
+        ["Search videos"] = "Buscar vídeos",
+        ["Show Only This Video"] = "Mostrar solo este vídeo",
+        ["Select several videos to rotate them."] = "Selecciona varios vídeos para que vayan rotando.",
+        ["Rotate All"] = "Rotar todos",
+        ["Keep Only the Current One"] = "Dejar solo el actual",
+        ["Add to Favorites"] = "Añadir a favoritos",
+        ["Remove from Favorites"] = "Quitar de favoritos",
+        ["Click the heart on a video to find it here."] = "Haz clic en el corazón de un vídeo para tenerlo aquí.",
+        ["Click a video in any collection to use it as your wallpaper."] = "Haz clic en un vídeo de cualquier colección para usarlo de fondo.",
+        ["The catalog could not be loaded. Check your internet connection. You can add your own videos meanwhile."] = "No se ha podido cargar el catálogo. Comprueba la conexión a internet. Mientras tanto, puedes añadir tus vídeos.",
+        ["Try Again"] = "Reintentar",
+        ["Drop videos here. They are copied into VWallpaper and always play without sound."] = "Arrastra vídeos aquí. Se copian en VWallpaper y siempre se ven sin sonido.",
+        ["No videos match your search."] = "Ningún vídeo coincide con la búsqueda.",
+        ["Loading the catalog…"] = "Cargando el catálogo…",
+        ["Downloading videos…"] = "Descargando vídeos…",
+        ["Importing videos…"] = "Importando vídeos…",
+        ["Next Wallpaper"] = "Siguiente fondo",
+        ["Pause Wallpaper"] = "Pausar fondo",
+        ["Resume Wallpaper"] = "Reanudar fondo",
+        ["More Options"] = "Más opciones",
+        ["Use on All Displays"] = "Usar en todas las pantallas",
+        ["Remove Video Wallpaper"] = "Quitar fondo de vídeo",
+        ["Paused"] = "En pausa",
+        ["Paused while on battery"] = "En pausa mientras usa la batería",
+        ["Paused in energy saver"] = "En pausa por el ahorro de batería",
+        ["Settings"] = "Ajustes",
+        ["Open VWallpaper"] = "Abrir VWallpaper",
+        ["Quit VWallpaper"] = "Salir de VWallpaper",
+        ["Start with Windows"] = "Iniciar con Windows",
+        ["Pause on battery"] = "Pausar con batería",
+        ["Pause in energy saver"] = "Pausar con el ahorro de batería",
+        ["The wallpaper always pauses when windows cover the desktop or the display is off."] = "El fondo siempre se pausa cuando las ventanas tapan el escritorio o la pantalla está apagada.",
+        ["Downloads you are not using: {0} MB"] = "Descargas que no estás usando: {0} MB",
+        ["Remove"] = "Eliminar",
+        ["VWallpaper is still running"] = "VWallpaper sigue en marcha",
+        ["Open it or quit from its icon next to the clock."] = "Ábrelo o ciérralo desde su icono, junto al reloj.",
+    };
+}
