@@ -29,6 +29,12 @@ function Shot($name) {
 }
 function Differ($a, $b) { $sum = 0; for ($i = 0; $i -lt $a.Count; $i++) { $sum += [Math]::Abs($a[$i] - $b[$i]) }; $sum / $a.Count }
 function Keys([byte[]]$codes) { foreach ($k in $codes) { [U]::keybd_event($k, 0, 0, 0) }; [array]::Reverse($codes); foreach ($k in $codes) { [U]::keybd_event($k, 0, 2, 0) }; Start-Sleep 3 }
+function Desktops($when) {
+  "desktops $when" | Out-Host
+  foreach ($k in @(Get-Item "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops" -ErrorAction Ignore) + @(Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo" -Recurse -ErrorAction Ignore | Where-Object Name -like "*VirtualDesktops")) {
+    foreach ($v in "CurrentVirtualDesktop", "VirtualDesktopIDs") { $b = $k.GetValue($v); "desktops   $($k.Name -replace '.*Explorer\\') $v $(if ($b) { [BitConverter]::ToString($b) -replace '-' })" | Out-Host }
+  }
+}
 function Check($what, [scriptblock]$test, $seconds = 20) {
   for ($i = 0; $i -lt $seconds * 2; $i++) { if (& $test) { "ok    $what" | Out-Host; return }; Start-Sleep -Milliseconds 500 }
   "FAIL  $what" | Out-Host; $script:failures++
@@ -97,11 +103,14 @@ try {
   (Find "Show on all virtual desktops").GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep 1
   Press "mine"; Start-Sleep 1; Press "Next Wallpaper"; Start-Sleep 5
   $shown = LogCount " shows "
+  Desktops "with one"
   Keys 0x5B, 0x11, 0x44 # Win+Ctrl+D
+  Desktops "with two"
   Check "another wallpaper on another desktop" { (LogCount " shows ") -gt $shown }
   $null = Shot "08-second-desktop"
   $shown = LogCount " shows "
   Keys 0x5B, 0x11, 0x73 # Win+Ctrl+F4
+  Desktops "with one again"
   Check "and back" { (LogCount " shows ") -gt $shown -and (Select-String -Path $log -Pattern " shows ")[-1].Line -notmatch "catalog:" }
   Copy-Item $log "$Out\log-english.txt"
   Check "nothing broke" { -not (LogHas "Exception") } 1

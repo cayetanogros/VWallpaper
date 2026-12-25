@@ -159,6 +159,7 @@ public sealed class AppModel
     public void Observe(IReadOnlyList<Display> displays, string desktop, PauseReason pause)
     {
         if (desktop == Desktop && pause == Pause && displays.SequenceEqual(Displays)) return;
+        if (desktop != Desktop) Log.Write($"on desktop {desktop}");
         (Displays, Desktop, Pause) = (displays, desktop, pause);
         if (desktop != Native.OnlyDesktop && State.Displays.Values.Count(c => c.NameDesktop(Native.OnlyDesktop, Native.FirstDesktop() ?? desktop)) > 0) Save();
         Changed?.Invoke();
