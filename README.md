@@ -5,6 +5,11 @@
   <sub>Click to watch the video, with sound (44 s). <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-es.mp4">Ver en español</a>.</sub>
 </p>
 
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-windows-en.mp4"><img src="docs/img/video-windows-en.jpg" width="820" alt="Watch the VWallpaper for Windows video, 44 seconds"></a><br>
+  <sub>The Windows version, coming soon (44 s, with sound). <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-windows-es.mp4">Ver en español</a>.</sub>
+</p>
+
 Video wallpapers for macOS 26 Tahoe. Videos play muted and in a loop behind the desktop icons, with no playback controls: they look like a normal wallpaper that moves. The lock screen shows the same video.
 
 The interface follows the system language (English or Spanish).
