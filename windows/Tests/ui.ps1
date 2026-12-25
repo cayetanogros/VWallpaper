@@ -84,7 +84,7 @@ try {
   $box.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue(""); Start-Sleep 1
 
   # A video of the user's: one of the catalog with something added, so that it isn't a repeated one.
-  $mine = "$env:TEMP\mine.mp4"
+  $mine = "$env:PUBLIC\mine.mp4" # not TEMP: its short path has a ~, which SendKeys types as Enter
   Copy-Item (Get-ChildItem "$env:LOCALAPPDATA\VWallpaper\Catalog" -Recurse -Filter *.mp4 | Select-Object -First 1).FullName $mine
   Add-Content $mine "x"
   [U]::SetForegroundWindow([IntPtr](Win).Current.NativeWindowHandle) | Out-Null
