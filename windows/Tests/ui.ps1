@@ -84,13 +84,14 @@ try {
   Start-Sleep 2; $after = Shot "09-after-quit"
   Check "old wallpaper is back" { $after -eq $before } 1
 
-  # In Spanish, started like Windows does.
+  # In Spanish and dark, started like Windows does.
   $env:VWALLPAPER_LANG = "es"
+  Set-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 0 -Type DWord
   Start-Process $exe "--background"
   Check "wallpaper back after restart" { LogHas " shows " } 40
   Check "no window in the background" { -not (Win) } 1
   Start-Process $exe; Check "second launch opens the window" { Win }
-  Start-Sleep 5; $null = Shot "10-spanish"
+  Start-Sleep 5; $null = Shot "10-spanish"; Start-Sleep 10; $null = Shot "10-spanish-later"
   (Find "Ajustes").SetFocus(); [Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 2; $null = Shot "11-settings"
   [Windows.Forms.SendKeys]::SendWait("%{F4}"); Start-Sleep 1
   $m = (Get-Process VWallpaper); "memory $([int]($m.WorkingSet64/1MB)) MB, cpu $([int]$m.CPU) s" | Out-Host

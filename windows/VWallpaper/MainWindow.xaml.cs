@@ -64,9 +64,9 @@ public partial class MainWindow : Window
         this.desktop = desktop;
         rendering = true;
         InitializeComponent();
-        SettingsButton.Content = Labeled("\uE713", L.T("Settings"));
-        NewButton.Content = Labeled("\uE710", L.T("New Collection"));
-        AddButton.Content = Labeled("\uE710", L.T("Add Videos"));
+        Label(SettingsButton, "\uE713", L.T("Settings"));
+        Label(NewButton, "\uE710", L.T("New Collection"));
+        Label(AddButton, "\uE710", L.T("Add Videos"));
         SearchHint.Text = L.T("Search videos");
         AutomationProperties.SetName(Search, L.T("Search videos"));
         AutomationProperties.SetName(Minutes, L.T("Change every"));
@@ -100,6 +100,12 @@ public partial class MainWindow : Window
         Render();
 
         static void Name(Button button, string text) { button.ToolTip = L.T(text); AutomationProperties.SetName(button, L.T(text)); }
+    }
+
+    static void Label(Button button, string glyph, string text)
+    {
+        button.Content = Labeled(glyph, text);
+        AutomationProperties.SetName(button, text);
     }
 
     static StackPanel Labeled(string glyph, string text) => new()
@@ -267,8 +273,8 @@ public partial class MainWindow : Window
 
         void Action(string glyph, string text, Action run)
         {
-            var button = new Button { Content = Labeled(glyph, text), Margin = new Thickness(8, 0, 0, 0) };
-            AutomationProperties.SetName(button, text);
+            var button = new Button { Margin = new Thickness(8, 0, 0, 0) };
+            Label(button, glyph, text);
             button.Click += (_, _) => run();
             Actions.Children.Add(button);
         }

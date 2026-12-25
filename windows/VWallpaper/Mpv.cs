@@ -16,7 +16,7 @@ public sealed class Mpv
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     static extern int mpv_set_property_string(nint mpv, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, [MarshalAs(UnmanagedType.LPUTF8Str)] string value);
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
-    static extern int mpv_command_async(nint mpv, ulong id, [MarshalAs(UnmanagedType.LPArray, ArraySubType = UnmanagedType.LPUTF8Str)] string?[] args);
+    static extern int mpv_command_async(nint mpv, ulong id, nint[] args);
 
     [StructLayout(LayoutKind.Sequential)] struct Event { public int Id, Error; public ulong Reply; public nint Data; }
     [StructLayout(LayoutKind.Sequential)] struct EndFile { public int Reason, Error; }
@@ -47,7 +47,13 @@ public sealed class Mpv
     }
 
     public void Set(string name, string value) { lock (gate) if (mpv != 0) mpv_set_property_string(mpv, name, value); }
-    void Command(params string?[] args) { lock (gate) if (mpv != 0) mpv_command_async(mpv, 0, [.. args, null]); }
+    void Command(params string[] args)
+    {
+        // .NET can't pass an array of UTF-8 strings by itself. mpv copies them before it returns.
+        nint[] texts = [.. args.Select(Marshal.StringToCoTaskMemUTF8), 0];
+        lock (gate) if (mpv != 0) mpv_command_async(mpv, 0, texts);
+        foreach (var text in texts) Marshal.FreeCoTaskMem(text);
+    }
     /// <summary>Doesn't wait: <see cref="Closed"/> tells when it is done.</summary>
     public void Close() => Command("quit");
 

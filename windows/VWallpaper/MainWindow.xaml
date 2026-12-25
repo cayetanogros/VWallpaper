@@ -124,11 +124,11 @@
                     <Button x:Name="ColorButton" Margin="10,0,0,0" Padding="7" Click="Color_Click"><Border x:Name="Swatch" Width="30" Height="16" CornerRadius="3" BorderThickness="1" BorderBrush="#80808080" /></Button>
                   </StackPanel>
                   <StackPanel x:Name="RotationPanel">
-                    <DockPanel Margin="0,12,0,4" MaxWidth="460" HorizontalAlignment="Stretch">
+                    <Grid Margin="0,12,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="460" /></Grid.ColumnDefinitions><DockPanel>
                       <TextBlock x:Name="EveryLabel" VerticalAlignment="Center" Margin="0,0,12,0" />
                       <TextBlock x:Name="MinutesText" DockPanel.Dock="Right" Width="52" VerticalAlignment="Center" Margin="12,0,0,0" />
                       <Slider x:Name="Minutes" Minimum="1" Maximum="90" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="Minutes_Changed" />
-                    </DockPanel>
+                    </DockPanel></Grid>
                     <CheckBox x:Name="Shuffle" Click="Shuffle_Click" />
                   </StackPanel>
                 </StackPanel>

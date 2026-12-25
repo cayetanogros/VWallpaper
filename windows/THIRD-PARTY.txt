@@ -6,3 +6,6 @@ You may replace the DLL with your own build.
   FFmpeg, inside it:   https://ffmpeg.org  (LGPL configuration)
   Build and its source revisions: https://github.com/zhongfly/mpv-winbuild
   License text:        https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+vulkan-1.dll is the Vulkan Loader by the Khronos Group, under the Apache License 2.0:
+https://github.com/KhronosGroup/Vulkan-Loader

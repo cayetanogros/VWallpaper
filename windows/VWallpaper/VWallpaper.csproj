@@ -30,5 +30,7 @@
     <None Include="..\lib\libmpv-2.dll" Link="libmpv-2.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\lib\libmpv-2.dll')" />
     <None Include="..\THIRD-PARTY.txt" Link="THIRD-PARTY.txt" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="Tests" />
+    <!-- libmpv needs vulkan-1.dll to load, although it draws with Direct3D here, and only graphics drivers install it. -->
+    <PackageReference Include="Silk.NET.Vulkan.Loader.Native" Version="2025.9.12" />
   </ItemGroup>
 </Project>
