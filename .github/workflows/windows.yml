@@ -1,0 +1,81 @@
+# Builds the Windows app and its installer, then installs and uses it on two versions of Windows.
+# Every run keeps the installer and the pictures; a published release also gets the installer attached.
+name: Windows
+
+on:
+  push:
+    branches: [main, windows]
+    paths: ["windows/**", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: ["windows/**"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Tests
+        run: dotnet test Tests/Tests.csproj
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: VWallpaper-Setup
+          path: windows/dist/VWallpaper-Setup.exe
+          if-no-files-found: error
+
+  use:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        # The desktop is built differently since 24H2, the version that windows-2025 matches.
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: VWallpaper-Setup
+          path: setup
+      - name: Install it and use it
+        shell: powershell
+        timeout-minutes: 15
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          ./windows/Tests/ui.ps1 "$pwd\setup\VWallpaper-Setup.exe" "$pwd\pictures"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.os }}
+          path: pictures
+
+  release:
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
+    needs: use
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the installer to the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: VWallpaper-Setup
+      - run: gh release upload "$TAG" VWallpaper-Setup.exe --clobber -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
