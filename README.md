@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-en.mp4"><img src="docs/img/video-en.jpg" width="820" alt="Watch the VWallpaper video, 44 seconds"></a><br>
-  <sub>Click to watch the video, with sound (44 s). <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-es.mp4">Ver en español</a>.</sub>
+  <sub>The Mac version (44 s, with sound). <a href="https://github.com/cayetanogros/VWallpaper/releases/latest/download/VWallpaper.dmg">Download it</a>. <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-es.mp4">Ver en español</a>.</sub>
 </p>
 
 <p align="center">
@@ -13,6 +13,18 @@
 Video wallpapers for macOS 26 Tahoe and for [Windows 10 and 11](#windows). Videos play muted and in a loop behind the desktop icons, with no playback controls: they look like a normal wallpaper that moves. On the Mac, the lock screen shows the same video.
 
 The interface follows the system language (English or Spanish).
+
+## Mac
+
+**[Download VWallpaper.dmg](https://github.com/cayetanogros/VWallpaper/releases/latest/download/VWallpaper.dmg)**, open it and drag VWallpaper to Applications. It needs macOS 26 Tahoe or later.
+
+The app is signed ad hoc, not notarized by Apple, so macOS blocks a downloaded copy the first time. Before opening it, paste this line in Terminal and press Return. It only affects VWallpaper:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/VWallpaper.app
+```
+
+Without Terminal: try to open it, close the warning and choose Open Anyway in System Settings > Privacy & Security.
 
 ## Windows
 
@@ -63,7 +75,7 @@ The rest of this page is about the Mac app.
 ./build.sh --install  # also copies it to /Applications and opens it
 ```
 
-The app is signed ad hoc, not notarized. If you download a build instead of compiling it, macOS will block the first launch: right-click the app, choose Open, then confirm.
+`scripts/make-dmg.sh` builds the installer of the releases, for Apple silicon and Intel.
 
 ## Video catalog
 
