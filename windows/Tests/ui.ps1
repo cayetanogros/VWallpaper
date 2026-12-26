@@ -9,6 +9,8 @@ public static class U {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, System.IntPtr e);
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, int x);
 }
 "@
@@ -87,9 +89,10 @@ try {
   $mine = "$env:PUBLIC\mine.mp4" # not TEMP: its short path has a ~, which SendKeys types as Enter
   Copy-Item (Get-ChildItem "$env:LOCALAPPDATA\VWallpaper\Catalog" -Recurse -Filter *.mp4 | Select-Object -First 1).FullName $mine
   Add-Content $mine "x"
-  [U]::keybd_event(0x12, 0, 0, 0); [U]::keybd_event(0x12, 0, 2, 0) # Windows only lets us change the active window after a key; Alt does nothing else
-  [U]::SetForegroundWindow([IntPtr](Win).Current.NativeWindowHandle) | Out-Null; Start-Sleep 1
-  (Find "Add Videos").SetFocus(); [Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 4
+  # A real click: it also makes the window the active one, which the file dialog needs to get the keys.
+  $r = (Find "Add Videos").Current.BoundingRectangle
+  [U]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2) | Out-Null
+  [U]::mouse_event(2, 0, 0, 0, 0); [U]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 4
   [Windows.Forms.SendKeys]::SendWait("$mine{ENTER}")
   Check "imports a video" { Find "mine" }
   Start-Sleep 2; $null = Shot "08-imported"
