@@ -7,12 +7,28 @@
 
 <p align="center">
   <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-windows-en.mp4"><img src="docs/img/video-windows-en.jpg" width="820" alt="Watch the VWallpaper for Windows video, 44 seconds"></a><br>
-  <sub>The Windows version, coming soon (44 s, with sound). <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-windows-es.mp4">Ver en español</a>.</sub>
+  <sub>The Windows version (44 s, with sound). <a href="https://github.com/cayetanogros/VWallpaper/releases/latest/download/VWallpaper-Setup.exe">Download it</a>. <a href="https://cdn.jsdelivr.net/gh/cayetanogros/VWallpaper@main/docs/vwallpaper-windows-es.mp4">Ver en español</a>.</sub>
 </p>
 
-Video wallpapers for macOS 26 Tahoe. Videos play muted and in a loop behind the desktop icons, with no playback controls: they look like a normal wallpaper that moves. The lock screen shows the same video.
+Video wallpapers for macOS 26 Tahoe and for [Windows 10 and 11](#windows). Videos play muted and in a loop behind the desktop icons, with no playback controls: they look like a normal wallpaper that moves. On the Mac, the lock screen shows the same video.
 
 The interface follows the system language (English or Spanish).
+
+## Windows
+
+**[Download VWallpaper-Setup.exe](https://github.com/cayetanogros/VWallpaper/releases/latest/download/VWallpaper-Setup.exe)** and open it. It needs 64-bit Windows 10 (version 1809 or later) or Windows 11, and no administrator permissions.
+
+The installer is not signed, so Windows may show "Windows protected your PC": choose More info, then Run anyway.
+
+It has the same catalog, collections, rotation, favorites and search as the Mac app, with a different wallpaper for each display and each virtual desktop. It pauses when windows cover the desktop, and optionally on battery. Next Wallpaper and Pause are in its icon next to the clock, which Windows may hide behind the arrow.
+
+Unlike the Mac app, it doesn't change the lock screen, because Windows has no official way to show a video there, and thumbnails have no live preview.
+
+The code is in [`windows/`](windows). To build it, run `.\windows\build.ps1` on Windows with the .NET 10 SDK, 7-Zip and Inno Setup 6. Videos play with [libmpv](https://mpv.io), under the LGPL; see [`windows/THIRD-PARTY.txt`](windows/THIRD-PARTY.txt).
+
+Settings, downloads and imported videos are in `%LOCALAPPDATA%\VWallpaper`, and stay there if you uninstall the app.
+
+The rest of this page is about the Mac app.
 
 ## Features
 

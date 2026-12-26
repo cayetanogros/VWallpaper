@@ -87,7 +87,8 @@ try {
   $mine = "$env:PUBLIC\mine.mp4" # not TEMP: its short path has a ~, which SendKeys types as Enter
   Copy-Item (Get-ChildItem "$env:LOCALAPPDATA\VWallpaper\Catalog" -Recurse -Filter *.mp4 | Select-Object -First 1).FullName $mine
   Add-Content $mine "x"
-  [U]::SetForegroundWindow([IntPtr](Win).Current.NativeWindowHandle) | Out-Null
+  [U]::keybd_event(0x12, 0, 0, 0); [U]::keybd_event(0x12, 0, 2, 0) # Windows only lets us change the active window after a key; Alt does nothing else
+  [U]::SetForegroundWindow([IntPtr](Win).Current.NativeWindowHandle) | Out-Null; Start-Sleep 1
   (Find "Add Videos").SetFocus(); [Windows.Forms.SendKeys]::SendWait(" "); Start-Sleep 4
   [Windows.Forms.SendKeys]::SendWait("$mine{ENTER}")
   Check "imports a video" { Find "mine" }
