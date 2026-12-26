@@ -31,7 +31,6 @@
     ] },
   {
     "id": "cine", "name": { "es": "Cine", "en": "Cinema" }, "folder": "cine", "prefix": "cine-", "autoDownload": false,
-    "author": { "name": "@doganuraldesign", "url": "https://www.instagram.com/doganuraldesign/" },
     "videos": [
       { "name": "cine-12", "file": "https://pub-55f30804d0534ca580201351afd2ca71.r2.dev/cine/cine-img-23.mp4",
         "thumbnail": "cine/thumbnails/cine-video-23.jpg", "size": 2649005,
