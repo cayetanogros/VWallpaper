@@ -20,6 +20,14 @@ The interface follows the system language (English or Spanish).
 
 The installer is not signed, so Windows may show "Windows protected your PC": choose More info, then Run anyway.
 
+It has only been tested automatically so far, not on a real PC. If something fails, open an [issue](https://github.com/cayetanogros/VWallpaper/issues) and attach `%LOCALAPPDATA%\VWallpaper\log.txt`.
+
+**En español:**
+
+- Al abrir el instalador, Windows puede mostrar "Windows protegió su PC", porque la app no está firmada. Pulsa **Más información** y luego **Ejecutar de todas formas**.
+- Necesitas Windows 10 (versión 1809 o posterior) o Windows 11, de 64 bits.
+- Aún no se ha probado en un PC real, solo con pruebas automáticas. Si algo falla, abre una [incidencia](https://github.com/cayetanogros/VWallpaper/issues) y adjunta el archivo `%LOCALAPPDATA%\VWallpaper\log.txt`.
+
 It has the same catalog, collections, rotation, favorites and search as the Mac app, with a different wallpaper for each display and each virtual desktop. It pauses when windows cover the desktop, and optionally on battery. Next Wallpaper and Pause are in its icon next to the clock, which Windows may hide behind the arrow.
 
 Unlike the Mac app, it doesn't change the lock screen, because Windows has no official way to show a video there, and thumbnails have no live preview.
